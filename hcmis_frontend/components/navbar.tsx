@@ -10,10 +10,17 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -42,77 +49,93 @@ export function Navbar() {
             <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             <span className="sr-only">Toggle theme</span>
           </Button>
-          {/* Apps Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
-              >
-                <Grid3X3 className="h-6 w-6" />
-                <span className="sr-only">Open apps menu</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end">
-              <DropdownMenuLabel>Account Modules</DropdownMenuLabel>
-              <div className="grid grid-cols-2 gap-4 p-4">
-                <Link
-                  href="/attendance"
-                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                >
-                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                  <div className="text-sm text-gray-900 dark:text-white">
-                    Attendance Management
-                  </div>
-                </Link>
-                <Link
-                  href="/performance"
-                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                >
-                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                  <div className="text-sm text-gray-900 dark:text-white">
-                    Performance Management
-                  </div>
-                </Link>
-                <Link
-                  href="/payroll"
-                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                >
-                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                  <div className="text-sm text-gray-900 dark:text-white">
-                    Payroll Management
-                  </div>
-                </Link>
-                <Link
-                  href="/leave"
-                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                >
-                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                  <div className="text-sm text-gray-900 dark:text-white">
-                    Leave Management
-                  </div>
-                </Link>
-              </div>
-              {isHR && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Admin Modules</DropdownMenuLabel>
-                  <div className="grid grid-cols-2 gap-4 p-4">
-                    <Link
-                      href="/user-management"
-                      className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                    >
-                      <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                      <div className="text-sm text-gray-900 dark:text-white">
-                        User Management
+          {/* Apps Navigation Menu */}
+          <NavigationMenu viewport={true}>
+            <NavigationMenuList>
+              <NavigationMenuItem>
+                <NavigationMenuTrigger className="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600">
+                  <Grid3X3 className="h-6 w-6" />
+                  <span className="sr-only">Open apps menu</span>
+                </NavigationMenuTrigger>
+                <NavigationMenuContent className="max-w-screen-sm">
+                  <div className="w-56 md:w-64 lg:w-72">
+                    <div className="p-4">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Account Modules
                       </div>
-                    </Link>
+                      <div className="grid grid-cols-2 gap-4">
+                        <NavigationMenuLink asChild>
+                          <Link
+                            href="/attendance"
+                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                          >
+                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                            <div className="text-sm text-gray-900 dark:text-white">
+                              Attendance Management
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                        <NavigationMenuLink asChild>
+                          <Link
+                            href="/performance"
+                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                          >
+                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                            <div className="text-sm text-gray-900 dark:text-white">
+                              Performance Management
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                        <NavigationMenuLink asChild>
+                          <Link
+                            href="/payroll"
+                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                          >
+                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                            <div className="text-sm text-gray-900 dark:text-white">
+                              Payroll Management
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                        <NavigationMenuLink asChild>
+                          <Link
+                            href="/leave"
+                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                          >
+                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                            <div className="text-sm text-gray-900 dark:text-white">
+                              Leave Management
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                      </div>
+                      {isHR && (
+                        <>
+                          <div className="border-t border-gray-200 dark:border-gray-700 my-4"></div>
+                          <div className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                            Admin Modules
+                          </div>
+                          <div className="grid grid-cols-1 gap-4">
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/user-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  User Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
           {/* User Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
