@@ -31,7 +31,7 @@ class UserViewSet(viewsets.ModelViewSet):
     permission_classes = [IsHROrSuperuser]
 
     def get_queryset(self):
-        return User.objects.exclude(id=self.request.user.id)
+        return User.objects.exclude(id=self.request.user.id).exclude(is_superuser=True)
 
     @action(detail=False, methods=["get"])
     def me(self, request):

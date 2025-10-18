@@ -13,7 +13,15 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     username_field = "username"
 
 
+class DepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = "__all__"
+
+
 class UserSerializer(serializers.ModelSerializer):
+    department = DepartmentSerializer(read_only=True)
+
     class Meta:
         model = User
         fields = "__all__"
@@ -46,9 +54,3 @@ class UserSerializer(serializers.ModelSerializer):
         except Exception as e:
             logger.error(f"Error creating user: {e}")
             raise
-
-
-class DepartmentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Department
-        fields = "__all__"
