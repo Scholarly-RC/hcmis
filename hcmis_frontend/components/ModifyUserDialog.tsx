@@ -165,7 +165,7 @@ export default function ModifyUserDialog({
           date_of_hiring: data.date_of_hiring || "",
           employee_number: data.employee_number || "",
           rank: data.rank || "",
-          department: data.department || undefined,
+          department: data.department?.id || undefined,
           user_role: data.user_role || "",
         });
       } else {
@@ -215,7 +215,7 @@ export default function ModifyUserDialog({
         department: processedData.department || null,
       };
       const res = await authenticatedFetch(`/api/users/${userId}/`, {
-        method: "PUT",
+        method: "PATCH",
         body: JSON.stringify(payload),
       });
       if (res.ok) {
