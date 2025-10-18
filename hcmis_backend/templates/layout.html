@@ -1,4 +1,4 @@
-{% load static %}
+{% load static tailwind_tags %}
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -7,126 +7,133 @@
         <title>
             {% block title %}{% endblock %}
         </title>
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css"
-              rel="stylesheet" />
+        <link href="{% static "assets/css/flowbite.min.css" %}" rel="stylesheet" />
         <link href="{% static "assets/css/global.css" %}" rel="stylesheet" />
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                content: [
-                    "./layouts/**/*.html",
-                    "./content/**/*.md",
-                    "./content/**/*.html",
-                    "./src/*.js",
-                    "./node_modules/flowbite/**/*.js",
-                ],
-                safelist: [
-                    "w-64",
-                    "w-1/2",
-                    "rounded-l-lg",
-                    "rounded-r-lg",
-                    "bg-gray-200",
-                    "grid-cols-4",
-                    "grid-cols-7",
-                    "h-6",
-                    "leading-6",
-                    "h-9",
-                    "leading-9",
-                    "shadow-lg",
-                    "bg-opacity-50",
-                    "dark:bg-opacity-80",
-                ],
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        colors: {
-                            primary: {
-                                50: "#eff6ff",
-                                100: "#dbeafe",
-                                200: "#bfdbfe",
-                                300: "#93c5fd",
-                                400: "#60a5fa",
-                                500: "#3b82f6",
-                                600: "#2563eb",
-                                700: "#1d4ed8",
-                                800: "#1e40af",
-                                900: "#1e3a8a",
-                            },
-                        },
-                        fontFamily: {
-                            sans: [
-                                "Inter",
-                                "ui-sans-serif",
-                                "system-ui",
-                                "-apple-system",
-                                "system-ui",
-                                "Segoe UI",
-                                "Roboto",
-                                "Helvetica Neue",
-                                "Arial",
-                                "Noto Sans",
-                                "sans-serif",
-                                "Apple Color Emoji",
-                                "Segoe UI Emoji",
-                                "Segoe UI Symbol",
-                                "Noto Color Emoji",
-                            ],
-                            body: [
-                                "Inter",
-                                "ui-sans-serif",
-                                "system-ui",
-                                "-apple-system",
-                                "system-ui",
-                                "Segoe UI",
-                                "Roboto",
-                                "Helvetica Neue",
-                                "Arial",
-                                "Noto Sans",
-                                "sans-serif",
-                                "Apple Color Emoji",
-                                "Segoe UI Emoji",
-                                "Segoe UI Symbol",
-                                "Noto Color Emoji",
-                            ],
-                            mono: [
-                                "ui-monospace",
-                                "SFMono-Regular",
-                                "Menlo",
-                                "Monaco",
-                                "Consolas",
-                                "Liberation Mono",
-                                "Courier New",
-                                "monospace",
-                            ],
-                        },
-                        transitionProperty: {
-                            width: "width",
-                        },
-                        textDecoration: ["active"],
-                        minWidth: {
-                            kanban: "28rem",
-                        },
-                    },
-                },
-            };
-        </script>
+        {% tailwind_css %}
+        <script src="{% static 'assets/js/apexcharts.js' %}"></script>
+        <link rel="stylesheet" href="{% static "assets/css/pdf_viewer.min.css" %}" />
+        <script src="{% static 'assets/js/pdf.min.js' %}"></script>
+        <script src="{% static 'assets/js/pdf_viewer.min.js' %}"></script>
     </head>
     <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-gray-50 dark:bg-gray-800">
         {% block content %}{% endblock %}
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
-        <script src="{% static 'assets/js/dark-mode.js' %}"></script>
-        <script src="{% static 'assets/js/htmx.min.js' %}"></script>
-        <script src="{% static 'assets/js/jquery-3.7.1.min.js' %}"></script>
-        {% block javascript %}{% endblock %}
-        <script>
-            document.body.addEventListener("toggleChatWindow", (event) => {
-                var dropdown = document.getElementById("userMenuDropdown");
-                if (dropdown) {
-                    dropdown.classList.toggle("hidden");
-                }
-            });
-        </script>
-    </body>
-</html>
+        <div id="global_alert_container"
+             class="fixed top-20 right-4 flex flex-col items-end max-w-lg z-50">
+            <div id="chat_container"></div>
+            <script src="{% static 'assets/js/flowbite.min.js' %}"></script>
+            <script src="{% static 'assets/js/dark-mode.js' %}"></script>
+            <script src="{% static 'assets/js/htmx.min.js' %}"></script>
+            <script src="{% static 'assets/js/jquery-3.7.1.min.js' %}"></script>
+            <script src="{% static 'assets/js/general-modal-modifier.js' %}"></script>
+            {% block javascript %}
+            {% endblock javascript %}
+            <script>
+                document.body.addEventListener("initializeGlobalAlert", (event) => {
+                    const {
+                        message,
+                        type,
+                        duration
+                    } = event.detail;
+
+                    const safeDetail = {
+                        message,
+                        type,
+                        duration,
+                    };
+
+                    htmx.ajax("GET", '{% url "show_alert" %}', {
+                        values: {
+                            details: JSON.stringify(safeDetail),
+                        },
+                    });
+                });
+
+                document.body.addEventListener("showGlobalAlert", (event) => {
+                    const alertId = event?.detail?.alertId
+                    const alertCloseId = event?.detail?.alertCloseId
+                    const alertDuration = event?.detail?.alertDuration
+
+
+                    const $targetAlert = document.getElementById(alertId);
+                    const $targetCloseTrigger = document.getElementById(alertCloseId);
+
+                    const options = {
+                        transition: 'transition-opacity',
+                        duration: 1000,
+                        timing: 'ease-out',
+                    };
+
+                    const instanceOptions = {
+                        id: alertId,
+                        override: true
+                    };
+
+                    const dismiss = new Dismiss($targetAlert, $targetCloseTrigger, options, instanceOptions);
+                    setTimeout(() => {
+                        dismiss.hide();
+                    }, alertDuration * 1000);
+                });
+            </script>
+            <script>
+                document.body.addEventListener("toggleChatWindow", (event) => {
+                    var dropdown = document.getElementById("userMenuDropdown");
+                    if (dropdown) {
+                        dropdown.classList.toggle("hidden");
+                    }
+                });
+            </script>
+            <script>
+                (function() {
+                    const $targetEl = document.getElementById('moduleDropdownMenu');
+                    const $triggerEl = document.getElementById('moduleDropdownButton');
+
+
+                    const options = {
+                        placement: 'bottom',
+                        triggerType: 'click',
+                        offsetSkidding: 0,
+                        offsetDistance: 10,
+                        delay: 300,
+                        ignoreClickOutsideClass: false,
+                    };
+
+                    const instanceOptions = {
+                        id: 'moduleDropdownMenu',
+                        override: true
+                    };
+
+                    const appMenuDropdown = new Dropdown($targetEl, $triggerEl, options, instanceOptions);
+                })();
+            </script>
+            <script>
+                (function() {
+                    const $targetEl = document.getElementById('userNotification');
+                    const $triggerEl = document.getElementById('userNotificationButton');
+
+                    const retrieveNotification = () => {
+                        htmx.ajax('POST', '{% url "core:retrieve_notifications" %}');
+                    };
+
+                    const options = {
+                        placement: 'bottom',
+                        triggerType: 'click',
+                        offsetSkidding: 0,
+                        offsetDistance: 10,
+                        delay: 300,
+                        ignoreClickOutsideClass: false,
+                        onShow: () => {
+                            retrieveNotification();
+                        },
+                    };
+
+                    const instanceOptions = {
+                        id: 'userNotification',
+                        override: true
+                    };
+
+                    const dropdown = new Dropdown($targetEl, $triggerEl, options, instanceOptions);
+                })();
+            </script>
+        </body>
+    </html>

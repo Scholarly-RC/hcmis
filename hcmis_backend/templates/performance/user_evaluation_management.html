@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+{% block title %}User Evaluation Management{% endblock %}
+{% block content %}
+    {% include "navbar.html" %}
+    <div class="flex flex-col items-center px-4 2xl:px-0 pt-6 xl:gap-4 dark:bg-gray-900">
+        <div class="w-full relative px-2 lg:px-10">
+            <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white py-3 mt-10">User Evaluation Management</h1>
+            {% block user_evaluation_management_section %}
+                <div id="user_evaluation_management_section"
+                     class="flex flex-col gap-6 p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                    <div class="relative overflow-x-auto sm:rounded-lg">
+                        <div class="flex flex-col sm:flex-row gap-2 sm:gap-5 pb-4 bg-white dark:bg-gray-900">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 rtl:inset-r-0 start-0 flex items-center ps-3 pointer-events-none">
+                                    <svg class="w-4 h-4 text-gray-500 dark:text-gray-400"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         fill="none"
+                                         viewBox="0 0 20 20">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
+                                    </svg>
+                                </div>
+                                <input type="text"
+                                       id="search_user"
+                                       value="{{ user_search_query }}"
+                                       name="search_user"
+                                       hx-trigger="input changed delay:200ms"
+                                       hx-post="{% url "performance:user_evaluation_management_filtered" selected_year %}"
+                                       class="block w-full sm:w-96 pt-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                       placeholder="Search User">
+                            </div>
+                            <div class="flex flex-row items-center gap-2 max-w-sm">
+                                <label for="evaluation_year"
+                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                    Year
+                                </label>
+                                <input id="evaluation_year"
+                                       name="evaluation_year"
+                                       type="number"
+                                       class="w-20 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                       min="2024"
+                                       hx-post="{% url "performance:user_evaluation_management" %}"
+                                       hx-include="[name='search_user']"
+                                       value="{{ selected_year }}"
+                                       hx-trigger="input changed delay:200ms">
+                            </div>
+                        </div>
+                        <table class="min-w-max w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Employee</th>
+                                    <th scope="col" class="px-6 py-3">1st Quarter</th>
+                                    <th scope="col" class="px-6 py-3">2nd Quarter</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for employee_detail in employee_details %}
+                                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                        <th scope="row"
+                                            class="flex items-center px-6 py-4 text-gray-900 whitespace-nowrap dark:text-white">
+                                            <div>
+                                                <div class="text-base font-semibold">{{ employee_detail.user.userdetails.get_user_fullname|title }}</div>
+                                                <div class="font-normal text-gray-500">{{ employee_detail.user.userdetails.department|title }}</div>
+                                            </div>
+                                        </th>
+                                        <td class="px-6 py-4">
+                                            <button type="button"
+                                                    hx-post="{% url "performance:modify_user_evaluation" employee_detail.user.id 'FQ' selected_year %}"
+                                                    class="font-medium text-blue-600 dark:text-blue-500 hover:underline">
+                                                {% if employee_detail.current_first_quarter_user_evaluation and employee_detail.current_first_quarter_user_evaluation.is_finalized %}
+                                                    View
+                                                {% else %}
+                                                    Create
+                                                {% endif %}
+                                            </button>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <button type="button"
+                                                    hx-post="{% url "performance:modify_user_evaluation" employee_detail.user.id 'SQ' selected_year %}"
+                                                    class="font-medium text-blue-600 dark:text-blue-500 hover:underline">
+                                                {% if employee_detail.current_second_quarter_user_evaluation and employee_detail.current_second_quarter_user_evaluation.is_finalized %}
+                                                    View
+                                                {% else %}
+                                                    Create
+                                                {% endif %}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+    <script>
+        // Function to attach event handlers htmx afterSwap
+        function attachEventHandlers() {
+            $('[data-dismiss-target]').on('click', function() {
+                var dismissTargetId = $(this).attr('data-dismiss-target');
+                var dismissTarget = $(dismissTargetId);
+                if (dismissTarget) {
+                    dismissTarget.toggleClass('hidden');
+                }
+            });
+        }
+
+        $(document).on('htmx:afterSwap', function(event) {
+            attachEventHandlers();
+        });
+    </script>
+{% endblock %}

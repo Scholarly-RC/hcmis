@@ -1,0 +1,1113 @@
+{% extends "layout.html" %}
+{% block title %}Payslip Management{% endblock %}
+{% block content %}
+    {% include "navbar.html" %}
+    <div class="flex flex-col items-center px-4 2xl:px-0 pt-6 xl:gap-4 dark:bg-gray-900">
+        <div class="w-full relative px-2 lg:px-10">
+            <div class="flex flex-col md:flex-row justify-between items-center mt-10 mb-2">
+                <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white py-3">Payslip Management</h1>
+                <button type="button"
+                        hx-get="{% url "payroll:thirteenth_month_pay" %}"
+                        class="mt-3 text-white bg-green-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">
+                    13th Month Pay
+                </button>
+            </div>
+            {% block payslip_management_section %}
+                <div id="payslip_management_section"
+                     class="h-[48rem] overflow-y-auto flex flex-col gap-6 p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                    <div class="flex flex-col lg:flex-row gap-4 h-full">
+                        <div class="w-full lg:w-1/2 p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                            <form class="max-w-lg mx-auto flex flex-col gap-4">
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                                        <svg class="w-4 h-4 text-gray-500 dark:text-gray-400"
+                                             aria-hidden="true"
+                                             xmlns="http://www.w3.org/2000/svg"
+                                             fill="none"
+                                             viewBox="0 0 20 20">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
+                                        </svg>
+                                    </div>
+                                    <input type="search"
+                                           id="user_search_id"
+                                           name="user_search"
+                                           hx-post="{% url "payroll:payslip_management" %}"
+                                           hx-trigger="input changed delay:200ms"
+                                           value="{{ user_search }}"
+                                           class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Search User..."
+                                           required />
+                                </div>
+                                <div class="w-full flex flex-row gap-2">
+                                    <div class="w-full">
+                                        <label for="selected_month_id"
+                                               class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                            Month
+                                        </label>
+                                        <select id="selected_month_id"
+                                                name="selected_month"
+                                                hx-post="{% url "payroll:payslip_management" %}"
+                                                hx-trigger="change"
+                                                class="block py-2.5 px-2.5 w-full text-sm text-gray-500 bg-transparent border-0 border-b-2 border-gray-200 appearance-none dark:text-gray-400 dark:border-gray-700 focus:outline-none focus:ring-0 focus:border-gray-200 peer">
+                                            {% for month in months %}
+                                                <option value="{{ month.1 }}"
+                                                        {% if selected_month == month.1 %}selected{% endif %}>
+                                                    {{ month.0 }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="w-full">
+                                        <label for="selected_year_id"
+                                               class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                            Year
+                                        </label>
+                                        <select id="selected_year_id"
+                                                name="selected_year"
+                                                hx-post="{% url "payroll:payslip_management" %}"
+                                                hx-trigger="change"
+                                                class="block py-2.5 px-2.5 w-full text-sm text-gray-500 bg-transparent border-0 border-b-2 border-gray-200 appearance-none dark:text-gray-400 dark:border-gray-700 focus:outline-none focus:ring-0 focus:border-gray-200 peer">
+                                            {% for year in years %}
+                                                <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="selected_department_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Department
+                                    </label>
+                                    <select id="selected_department_id"
+                                            name="selected_department"
+                                            hx-post="{% url "payroll:payslip_management" %}"
+                                            hx-trigger="change"
+                                            class="block py-2.5 px-2.5 w-full text-sm text-gray-500 bg-transparent border-0 border-b-2 border-gray-200 appearance-none dark:text-gray-400 dark:border-gray-700 focus:outline-none focus:ring-0 focus:border-gray-200 peer">
+                                        <option selected value="0">Choose a Department</option>
+                                        {% for department in departments %}
+                                            <option value="{{ department.id }}"
+                                                    {% if selected_department == department.id %}selected{% endif %}>
+                                                {{ department.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="w-full p-3 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                            <div class="relative h-[42rem] overflow-y-auto overflow-x-auto shadow-md sm:rounded-lg">
+                                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 sticky top-0 z-10">
+                                        <tr>
+                                            <th scope="col" class="px-6 py-3">User</th>
+                                            <th scope="col" class="px-6 py-3">Department</th>
+                                            <th scope="col" class="px-6 py-3">Rank</th>
+                                            <th scope="col" class="px-6 py-3 text-center">Status</th>
+                                            <th scope="col" class="px-6 py-3 text-center">Payslip</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for data in users_with_payslip_data %}
+                                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                                <th scope="row"
+                                                    class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                                    {{ data.user.userdetails.get_user_fullname|title }}
+                                                </th>
+                                                <td class="px-6 py-4">{{ data.user.userdetails.department }}</td>
+                                                <td class="px-6 py-4">{{ data.user.userdetails.rank }}</td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex flex-col gap-1 items-center">
+                                                        {% if data.period_payslip %}
+                                                            <div>
+                                                                <span class="bg-green-100 text-green-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-green-900 dark:text-green-300">Finalized</span>
+                                                            </div>
+                                                        {% else %}
+                                                            <div>
+                                                                <span class="bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">Draft</span>
+                                                            </div>
+                                                        {% endif %}
+                                                        {% if data.2st_period_payslip %}
+                                                            <div>
+                                                                <span class="bg-green-100 text-green-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-green-900 dark:text-green-300">Finalized</span>
+                                                            </div>
+                                                        {% else %}
+                                                            <div>
+                                                                <span class="bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">Draft</span>
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                                <td class="flex flex-col gap-1 p-4 items-center">
+                                                    <div>
+                                                        <button type="button"
+                                                                hx-get="{% url "payroll:access_payslip" %}"
+                                                                hx-vals='{"selected_month": {{ selected_month }}, "selected_year": {{ selected_year }}, "selected_user": {{ data.user.id }}, "period": "1ST"}'
+                                                                class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-2 py-1 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                            1st Period
+                                                        </button>
+                                                    </div>
+                                                    <div>
+                                                        <button type="button"
+                                                                hx-get="{% url "payroll:access_payslip" %}"
+                                                                hx-vals='{"selected_month": {{ selected_month }}, "selected_year": {{ selected_year }}, "selected_user": {{ data.user.id }}, "period": "2ND"}'
+                                                                class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-2 py-1 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                            2nd Period
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- Access Payslip Modal -->
+        <div id="access_payslip_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-auto max-h-full">
+            {% block access_payslip_modal_container %}
+                <div id="access_payslip_modal_container"
+                     class="relative w-full max-w-4xl max-h-full">
+                    <div class="relative bg-white rounded-lg shadow dark:bg-gray-700 mx-4">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <div class="flex flex-row gap-4">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                    User #{{ selected_user.id }} {{ payslip.get_month_and_year }} Payslip
+                                </h3>
+                                <input id="selected_payslip" type="hidden" value="{{ payslip.id }}">
+                            </div>
+                            <button hx-post="{% url "payroll:payroll_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeAccessPayslipModal"}'
+                                    type="button"
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5 h-[48rem]">
+                            <div class="flex flex-row justify-between">
+                                <div>
+                                    <h2 class="text-lg font-extrabold dark:text-white mb-2">Name: {{ selected_user.userdetails.get_user_fullname }}</h2>
+                                    <h2 class="text-lg font-extrabold dark:text-white mb-2">Period: {{ payslip.period }}</h2>
+                                </div>
+                                {% block modify_payslip_section %}
+                                    <div id="modify_payslip_section" class="flex flex-col items-center mb-2">
+                                        <label class="w-full inline-flex items-center justify-end cursor-pointer mb-2">
+                                            <span class="me-3 text-sm font-medium text-gray-900 dark:text-gray-300">Draft</span>
+                                            <input type="checkbox"
+                                                   hx-post="{% url "payroll:toggle_payslip_release_status" %}"
+                                                   hx-trigger="change"
+                                                   hx-vals='{"payslip": {{ payslip.id }}}'
+                                                   value=""
+                                                   class="sr-only peer"
+                                                   {% if payslip.released %}checked{% endif %}>
+                                            <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                                            </div>
+                                            <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">Release</span>
+                                        </label>
+                                        {% if not payslip.released %}
+                                            <div class="inline-flex rounded-md shadow-sm" role="group">
+                                                <button type="button"
+                                                        hx-get="{% url "payroll:add_variable_payslip_compensation" %}"
+                                                        hx-vals='{"payslip": {{ payslip.id }}}'
+                                                        class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
+                                                    Add Variable Compensation
+                                                </button>
+                                                <button type="button"
+                                                        hx-get="{% url "payroll:add_variable_payslip_deduction" %}"
+                                                        hx-vals='{"payslip": {{ payslip.id }}}'
+                                                        class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
+                                                    Add Variable Deduction
+                                                </button>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endblock %}
+                            </div>
+                            <div class="flex flex-row gap-4">
+                                <div class="h-[40rem] overflow-y-auto w-full p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                                    <div class="max-w-xl mx-auto flex flex-col gap-4">
+                                        <div class="flex flex-row gap-2">
+                                            <div class="w-full">
+                                                <label for="rank_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    Rank
+                                                </label>
+                                                <input type="text"
+                                                       id="rank_id"
+                                                       name="rank"
+                                                       value="{{ payslip.rank }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                            <div class="w-full">
+                                                <label for="base_pay_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    Base Pay
+                                                </label>
+                                                <input type="text"
+                                                       id="base_pay_id"
+                                                       name="base_pay"
+                                                       value="{{ payslip.get_data.salary|floatformat:"2g" }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700">
+                                            {% if payslip.get_data.variable_deductions %}
+                                                <h2 class="text-xl font-extrabold dark:text-white text-center my-2">Variable Compensations</h2>
+                                                {% for compensation in payslip.get_data.variable_compensations %}
+                                                    <div class="w-full">
+                                                        <div class="w-full flex flex-row justify-between">
+                                                            <label for="compensation_{{ compensation.id }}_id"
+                                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                                {{ compensation.name|title }}
+                                                            </label>
+                                                            <button type="button"
+                                                                    hx-post="{% url "payroll:remove_variable_payslip_compensation" %}"
+                                                                    hx-vals='{"compensation": {{ compensation.id }}}'
+                                                                    class="font-small text-blue-600 dark:text-blue-500 hover:underline">
+                                                                Remove
+                                                            </button>
+                                                        </div>
+                                                        <input type="text"
+                                                               id="compensation_{{ compensation.id }}_id"
+                                                               name="compensation_{{ compensation.name }}"
+                                                               value="{{ compensation.amount|floatformat:"2g" }}"
+                                                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                               readonly />
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                            <h2 class="text-xl font-extrabold dark:text-white text-center my-2">Compensations</h2>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                {% for compensation in payslip.get_data.compensations %}
+                                                    <div>
+                                                        <label for="{{ compensation.type }}_id"
+                                                               class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                            {{ compensation.name }}
+                                                        </label>
+                                                        <input type="text"
+                                                               id="{{ compensation.type }}_id"
+                                                               name="compensation_{{ compensation.title }}"
+                                                               value="{{ compensation.get_semi_monthly_amount|floatformat:"2g" }}"
+                                                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                               readonly />
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="salary_with_compensation_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Gross Pay
+                                            </label>
+                                            <input type="text"
+                                                   id="salary_with_compensation_id"
+                                                   name="salary_with_compensation"
+                                                   value="{{ payslip.get_data.gross_pay|floatformat:"2g" }}"
+                                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                   readonly />
+                                        </div>
+                                        <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700">
+                                        {% if payslip.get_data.variable_deductions %}
+                                            <h2 class="text-xl font-extrabold dark:text-white text-center">Variable Deductions</h2>
+                                            {% for deduction in payslip.get_data.variable_deductions %}
+                                                <div class="w-full">
+                                                    <div class="w-full flex flex-row justify-between">
+                                                        <label for="deduction_{{ deductions.id }}_id"
+                                                               class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                            {{ deduction.name|title }}
+                                                        </label>
+                                                        <button type="button"
+                                                                hx-post="{% url "payroll:remove_variable_payslip_deduction" %}"
+                                                                hx-vals='{"deduction": {{ deduction.id }}}'
+                                                                class="font-small text-blue-600 dark:text-blue-500 hover:underline">
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                    <input type="text"
+                                                           id="deduction_{{ deductions.id }}_id"
+                                                           name="deduction_{{ deductions.name }}"
+                                                           value="{{ deduction.amount|floatformat:"2g" }}"
+                                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                           readonly />
+                                                </div>
+                                            {% endfor %}
+                                        {% endif %}
+                                        <h2 class="text-xl font-extrabold dark:text-white text-center">Mandatory Deductions</h2>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label for="sss_deduction_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    SSS
+                                                </label>
+                                                <input type="text"
+                                                       id="sss_deduction_id"
+                                                       name="sss_deduction"
+                                                       value="{{ payslip.get_data.sss_deduction|floatformat:"2g" }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                            <div>
+                                                <label for="phihealth_deduction_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    PhilHealth
+                                                </label>
+                                                <input type="text"
+                                                       id="phihealth_deduction_id"
+                                                       name="phihealth_deduction"
+                                                       value="{{ payslip.get_data.philhealth_deduction|floatformat:"2g" }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                            <div>
+                                                <label for="pag_ibig_deduction_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    Pag-IBIG
+                                                </label>
+                                                <input type="text"
+                                                       id="pag_ibig_deduction_id"
+                                                       name="pag_ibig_deduction"
+                                                       value="{{ payslip.get_data.pag_ibig_deduction|floatformat:"2g" }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                            <div>
+                                                <label for="mp2_deduction_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    MP2
+                                                </label>
+                                                <input type="text"
+                                                       id="mp2_deduction_id"
+                                                       name="mp2_deduction"
+                                                       value="{{ payslip.get_data.mp2_deduction|floatformat:"2g" }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                            <div>
+                                                <label for="tax_deduction_id"
+                                                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    Tax
+                                                </label>
+                                                <input type="text"
+                                                       id="tax_deduction_id"
+                                                       name="tax_deduction"
+                                                       value="{{ payslip.get_data.tax_deduction|floatformat:"2g" }}"
+                                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                       readonly />
+                                            </div>
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="total_deductions_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Total Deductions
+                                            </label>
+                                            <input type="text"
+                                                   id="total_deductions_id"
+                                                   name="total_deductions"
+                                                   value="{{ payslip.get_data.total_deductions|floatformat:"2g" }}"
+                                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                   readonly />
+                                        </div>
+                                        <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700">
+                                        <div class="w-full">
+                                            <label for="net_salary_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Net Salary
+                                            </label>
+                                            <input type="text"
+                                                   id="net_salary_id"
+                                                   name="net_salary"
+                                                   value="{{ payslip.get_data.net_salary|floatformat:"2g" }}"
+                                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                   readonly />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- Add Variable Payslip Deduction Modal -->
+        <div id="add_variable_payslip_deduction_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-auto max-h-full">
+            {% block add_variable_payslip_deduction_modal_container %}
+                <div id="add_variable_payslip_deduction_modal_container"
+                     class="relative w-full max-w-4xl max-h-full">
+                    <div class="relative bg-white rounded-lg shadow dark:bg-gray-700 mx-4">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <div class="flex flex-row gap-4">
+                                <button hx-get="{% url "payroll:add_variable_payslip_deduction" %}"
+                                        hx-vals='{"back": "true"}'>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4" />
+                                    </svg>
+                                </button>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add Other Deductions</h3>
+                            </div>
+                            <button hx-post="{% url "payroll:payroll_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeAddVariablePayslipDeductionModal"}'
+                                    type="button"
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5">
+                            <form class="max-w-lg mx-auto h-auto"
+                                  hx-post="{% url "payroll:add_variable_payslip_deduction" %}"
+                                  hx-vals='{"payslip": {{ payslip }}}'>
+                                <div class="mb-6">
+                                    <label for="deduction_name_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Deduction Name
+                                    </label>
+                                    <input type="text"
+                                           id="deduction_name_id"
+                                           name="deduction_name"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Deduction Name / Info"
+                                           required />
+                                </div>
+                                <div class="mb-6">
+                                    <label for="deduction_amount_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Deduction Amount
+                                    </label>
+                                    <input type="number"
+                                           id="deduction_amount_id"
+                                           name="deduction_amount"
+                                           step="0.01"
+                                           min="0"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Deduction Amount"
+                                           required />
+                                </div>
+                                <button type="submit"
+                                        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                                    Submit
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- Add Variable Payslip Compensation Modal -->
+        <div id="add_variable_payslip_compensation_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-auto max-h-full">
+            {% block add_variable_payslip_compensation_modal_container %}
+                <div id="add_variable_payslip_compensation_modal_container"
+                     class="relative w-full max-w-4xl max-h-full">
+                    <div class="relative bg-white rounded-lg shadow dark:bg-gray-700 mx-4">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <div class="flex flex-row gap-4">
+                                <button hx-get="{% url "payroll:add_variable_payslip_compensation" %}"
+                                        hx-vals='{"back": "true"}'>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4" />
+                                    </svg>
+                                </button>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add Other Compensations</h3>
+                            </div>
+                            <button hx-post="{% url "payroll:payroll_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeAddVariablePayslipCompensationModal"}'
+                                    type="button"
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5">
+                            <form class="max-w-lg mx-auto h-auto"
+                                  hx-post="{% url "payroll:add_variable_payslip_compensation" %}"
+                                  hx-vals='{"payslip": {{ payslip }}}'>
+                                <div class="mb-6">
+                                    <label for="compensation_name_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Compensation Name
+                                    </label>
+                                    <input type="text"
+                                           id="compensation_name_id"
+                                           name="compensation_name"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Deduction Name / Info"
+                                           required />
+                                </div>
+                                <div class="mb-6">
+                                    <label for="compensation_amount_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Compensation Amount
+                                    </label>
+                                    <input type="number"
+                                           id="compensation_amount_id"
+                                           name="compensation_amount"
+                                           step="0.01"
+                                           min="0"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Deduction Amount"
+                                           required />
+                                </div>
+                                <button type="submit"
+                                        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                                    Submit
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- 13th Month Pay Modal -->
+        <div id="thirteenth_month_pay_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+            {% block thirteenth_month_pay_container %}
+                <div id="thirteenth_month_pay_container"
+                     class="relative p-4 w-full max-w-3xl max-h-full">
+                    <form class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">13th Month Pay</h3>
+                            <button type="button"
+                                    hx-post="{% url "leave:leave_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeThirteenthMonthPayModal"}'
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5 space-y-4">
+                            <div class="mb-1">
+                                <input type="search"
+                                       id="user_search_id"
+                                       name="user_search"
+                                       hx-post="{% url "payroll:thirteenth_month_pay" %}"
+                                       hx-trigger="input changed delay:200ms"
+                                       class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                       placeholder="Search User..."
+                                       required />
+                            </div>
+                            {% block user_list_table_container %}
+                                <div id="user_list_table_container"
+                                     class="relative overflow-x-auto shadow-md sm:rounded-lg h-[40rem] overflow-y-auto">
+                                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 sticky top-0">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3">User</th>
+                                                <th scope="col" class="px-6 py-3 text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for user in users %}
+                                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                                    <th scope="row"
+                                                        class="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-white">
+                                                        <div>
+                                                            <div class="font-bold text-xl">{{ user.userdetails.get_user_fullname|title }}</div>
+                                                            <div class="text-lg font-normal text-gray-500">{{ user.userdetails.department }}</div>
+                                                        </div>
+                                                    </th>
+                                                    <td class="px-6 py-4 text-center w-[5rem]">
+                                                        <button type="button"
+                                                                hx-get="{% url "payroll:user_thirteenth_month_pay" %}"
+                                                                hx-vals='{"user": {{ user.id }}}'
+                                                                class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                            View
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% endblock %}
+                        </div>
+                    </form>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- User 13th Month Pay Modal -->
+        <div id="user_thirteenth_month_pay_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+            {% block user_thirteenth_month_pay_container %}
+                <div id="user_thirteenth_month_pay_container"
+                     class="relative p-4 w-full max-w-6xl max-h-full">
+                    <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <div class="flex flex-row gap-4">
+                                <button hx-get="{% url "payroll:user_thirteenth_month_pay" %}"
+                                        hx-vals='{"back": "true"}'>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4" />
+                                    </svg>
+                                </button>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                    {{ user.userdetails.get_user_fullname|title }} 13th Month Pay
+                                </h3>
+                            </div>
+                            <button type="button"
+                                    hx-post="{% url "leave:leave_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeUserThirteenthMonthPayModal"}'
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5 space-y-4">
+                            <div class="flex flex-row gap-2">
+                                <div class="w-1/2 p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                                    <form class="max-w-sm mx-auto"
+                                          hx-post="{% url "payroll:create_thirteenth_month_pay" %}"
+                                          hx-vals='{"user": {{ user.id }}}'>
+                                        <div class="mb-2">
+                                            <label for="selected_month_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Month
+                                            </label>
+                                            <select id="selected_month_id"
+                                                    name="selected_month"
+                                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                                {% for month in months %}
+                                                    <option value="{{ month.1 }}"
+                                                            {% if selected_month == month.1 %}selected{% endif %}>
+                                                        {{ month.0 }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label for="selected_year_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Year:
+                                            </label>
+                                            <input type="number"
+                                                   id="selected_year_id"
+                                                   name="selected_year"
+                                                   value="{{ current_year }}"
+                                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                   placeholder="Enter Year"
+                                                   required />
+                                        </div>
+                                        <div class="mb-2">
+                                            <label for="amount_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Amount:
+                                            </label>
+                                            <input type="number"
+                                                   id="amount_id"
+                                                   name="amount"
+                                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                   placeholder="Enter Amount"
+                                                   required />
+                                        </div>
+                                        <div class="flex justify-center mt-2">
+                                            <button type="submit"
+                                                    class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                Submit
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="w-full h-[35rem] overflow-y-auto p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                                    {% if thirteenth_month_pay_list %}
+                                        <div class="max-w-sm">
+                                            <label for="selected_year_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Filter by Year
+                                            </label>
+                                            <select id="selected_year_id"
+                                                    name="selected_year"
+                                                    hx-post="{% url "payroll:user_thirteenth_month_pay" %}"
+                                                    hx-trigger="change"
+                                                    hx-vals='{"filter_list_by_year": "true", "user": {{ user.id }}}'
+                                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                                <option selected value="0">All</option>
+                                                {% for year in years %}
+                                                    <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    {% endif %}
+                                    {% block user_thirteenth_month_pay_list %}
+                                        <ul id="user_thirteenth_month_pay_list" class="my-4 space-y-3">
+                                            <li>
+                                                {% for thirteenth_month_pay in thirteenth_month_pay_list %}
+                                                    <div class="flex items-center p-3 text-base font-bold text-gray-900 rounded-lg bg-gray-50 hover:bg-gray-100 group hover:shadow dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white">
+                                                        <span class="flex-1 ms-3 whitespace-nowrap">{{ thirteenth_month_pay.get_month_year_display }}</span>
+                                                        <button type="button"
+                                                                hx-get="{% url "payroll:view_specific_thirteenth_month_pay" %}"
+                                                                hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay.id }}}'
+                                                                class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                            View
+                                                        </button>
+                                                    </div>
+                                                {% endfor %}
+                                            </li>
+                                        </ul>
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- Specific 13th Month Pay Modal -->
+        <div id="specific_thirteenth_month_pay_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+            {% block specific_thirteenth_month_pay_container %}
+                <div id="specific_thirteenth_month_pay_container"
+                     class="relative p-4 w-full max-w-4xl max-h-full">
+                    <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <div class="flex flex-row gap-4">
+                                <button hx-get="{% url "payroll:view_specific_thirteenth_month_pay" %}"
+                                        hx-vals='{"back": "true"}'>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4" />
+                                    </svg>
+                                </button>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                    {{ thirteenth_month_pay.user.userdetails.get_user_fullname|title }} {{ thirteenth_month_pay.get_month_year_display }} 13th Month Pay
+                                </h3>
+                                <input id="selected_thirteenth_month_pay_user"
+                                       type="hidden"
+                                       value="{{ thirteenth_month_pay.user.id }}">
+                            </div>
+                            <button type="button"
+                                    hx-post="{% url "leave:leave_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeSpecificThirteenthMonthPayModal"}'
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5">
+                            <form hx-post="{% url "payroll:update_specific_thirteenth_month_pay" %}"
+                                  hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay.id }}}'
+                                  class="max-w-lg mx-auto flex flex-col gap-2">
+                                <div>
+                                    <label for="amount_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Amount:
+                                    </label>
+                                    <input type="number"
+                                           id="amount_id"
+                                           name="amount"
+                                           min="0"
+                                           value="{{ thirteenth_month_pay.amount }}"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Amount"
+                                           required />
+                                </div>
+                                <div class="w-full">
+                                    <button type="submit"
+                                            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                                        Save
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="max-w-lg mx-auto mb-4">
+                                <div class="flex flex-col justify-center items-center mb-1">
+                                    <h4 class="mb-2 text-xl text-center font-bold text-gray-900 dark:text-white">Deductions</h4>
+                                    {% if not thirteenth_month_pay.released %}
+                                        <div>
+                                            <button type="button"
+                                                    hx-get="{% url "payroll:add_thirteenth_month_pay_variable_deduction" %}"
+                                                    hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay.id }}}'
+                                                    class="px-3 py-2 text-xs font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                Add Deduction
+                                            </button>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {% for thirteenth_month_pay_deduction in thirteenth_month_pay_deductions %}
+                                    <div class="flex flex-col mb-2">
+                                        <div class="flex justify-between">
+                                            <label for="{{ thirteenth_month_pay_deduction.id }}_id"
+                                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                {{ thirteenth_month_pay_deduction.name }}:
+                                            </label>
+                                            <button type="button"
+                                                    hx-post="{% url "payroll:remove_thirteenth_month_pay_variable_deduction" %}"
+                                                    hx-vals='{"thirteenth_month_pay_deduction": {{ thirteenth_month_pay_deduction.id }}}'
+                                                    class="font-small text-blue-600 dark:text-blue-500 hover:underline">
+                                                Remove
+                                            </button>
+                                        </div>
+                                        <input id="{{ thirteenth_month_pay_deduction.id }}_id"
+                                               type="number"
+                                               value="{{ thirteenth_month_pay_deduction.amount }}"
+                                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <form class="max-w-lg mx-auto flex flex-col gap-4 mb-2">
+                                <label for="status_id"
+                                       class="text-sm font-medium text-gray-900 dark:text-white">Status:</label>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <span class="me-3 text-sm font-medium text-gray-900 dark:text-gray-300">Draft</span>
+                                    <input id="status_id"
+                                           type="checkbox"
+                                           value=""
+                                           hx-post="{% url "payroll:toggle_specific_thirteenth_month_pay_release" %}"
+                                           hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay.id }}}'
+                                           {% if thirteenth_month_pay.released %}checked{% endif %}
+                                           class="sr-only peer">
+                                    <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                                    </div>
+                                    <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">Released</span>
+                                </label>
+                            </form>
+                            {% block specific_thirteenth_month_pay_delete_button_section %}
+                                <div id="specific_thirteenth_month_pay_delete_button_section"
+                                     class="w-full flex justify-center">
+                                    {% if confirm_delete %}
+                                        <div class="flex flex-row">
+                                            <button type="button"
+                                                    hx-delete="{% url "payroll:delete_specific_thirteenth_month_pay_release" %}"
+                                                    hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay }}}'
+                                                    class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800">
+                                                Confirm
+                                            </button>
+                                            <button type="button"
+                                                    hx-post="{% url "payroll:delete_specific_thirteenth_month_pay_release" %}"
+                                                    hx-vals='{"cancel": "True"}'
+                                                    class="text-yellow-400 hover:text-white border border-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:outline-none focus:ring-yellow-300 font-medium rounded-lg text-sm px-3 py-1.5 text-center me-2 mb-2 dark:border-yellow-300 dark:text-yellow-300 dark:hover:text-white dark:hover:bg-yellow-400 dark:focus:ring-yellow-900">
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    {% else %}
+                                        <button type="button"
+                                                hx-post="{% url "payroll:delete_specific_thirteenth_month_pay_release" %}"
+                                                hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay.id }}}'
+                                                class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">
+                                            Delete
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            {% endblock %}
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+        <!-- Add 13th Month Pay Variable Deduction Modal -->
+        <div id="add_thirteenth_month_pay_variable_deduction_modal"
+             tabindex="-1"
+             aria-hidden="true"
+             class="hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-auto max-h-full">
+            {% block add_thirteenth_month_pay_variable_deduction_container %}
+                <div id="add_thirteenth_month_pay_variable_deduction_container"
+                     class="relative w-full max-w-4xl max-h-full">
+                    <div class="relative bg-white rounded-lg shadow dark:bg-gray-700 mx-4">
+                        <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <div class="flex flex-row gap-4">
+                                <button hx-get="{% url "payroll:add_thirteenth_month_pay_variable_deduction" %}"
+                                        hx-vals='{"back": "true"}'>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4" />
+                                    </svg>
+                                </button>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add Other Deductions</h3>
+                            </div>
+                            <button hx-post="{% url "payroll:payroll_module_close_modals" %}"
+                                    hx-vals='{"event_name": "closeThirteenthMonthPayVariableDeductionModal"}'
+                                    type="button"
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                                <svg class="w-3 h-3"
+                                     aria-hidden="true"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     fill="none"
+                                     viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5">
+                            <form class="max-w-lg mx-auto h-auto"
+                                  hx-post="{% url "payroll:add_thirteenth_month_pay_variable_deduction" %}"
+                                  hx-vals='{"thirteenth_month_pay": {{ thirteenth_month_pay }}}'>
+                                <div class="mb-6">
+                                    <label for="deduction_name_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Deduction Name
+                                    </label>
+                                    <input type="text"
+                                           id="deduction_name_id"
+                                           name="deduction_name"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Deduction Name / Info"
+                                           required />
+                                </div>
+                                <div class="mb-6">
+                                    <label for="deduction_amount_id"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Deduction Amount
+                                    </label>
+                                    <input type="number"
+                                           id="deduction_amount_id"
+                                           name="deduction_amount"
+                                           step="0.01"
+                                           min="0"
+                                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                           placeholder="Enter Deduction Amount"
+                                           required />
+                                </div>
+                                <button type="submit"
+                                        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                                    Submit
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const updatePayslipData = () => {
+                const selectedPayslip = document.getElementById('selected_payslip').value;
+                htmx.ajax('POST', '{% url "payroll:update_payslip_data" %}', {
+                    values: {
+                        "selected_payslip": selectedPayslip,
+                    }
+                });
+            };
+
+            const updateUserThirteenthMonthPayList = () => {
+                const selectedThirteenthMonthPayUser = document.getElementById('selected_thirteenth_month_pay_user').value;
+                htmx.ajax('POST', '{% url "payroll:update_user_thirteenth_month_pay_list" %}', {
+                    values: {
+                        "selected_thirteenth_month_pay_user": selectedThirteenthMonthPayUser,
+                    }
+                });
+            };
+
+            // Initialize specific modals
+            const initializeAccessPayslipModal = () => initializeModal('access_payslip_modal');
+            const closeAccessPayslipModal = () => closeModal('access_payslip_modal');
+            const initializeAddVariablePayslipDeductionModal = () => initializeModal('add_variable_payslip_deduction_modal');
+            const closeAddVariablePayslipDeductionModal = () => closeModal('add_variable_payslip_deduction_modal');
+            const initializeAddVariablePayslipCompensationModal = () => initializeModal('add_variable_payslip_compensation_modal');
+            const closeAddVariablePayslipCompensationModal = () => closeModal('add_variable_payslip_compensation_modal');
+            const initializeThirteenthMonthPayModal = () => initializeModal('thirteenth_month_pay_modal');
+            const closeThirteenthMonthPayModal = () => closeModal('thirteenth_month_pay_modal');
+            const initializeUserThirteenthMonthPayModal = () => initializeModal('user_thirteenth_month_pay_modal');
+            const closeUserThirteenthMonthPayModal = () => closeModal('user_thirteenth_month_pay_modal');
+            const initializeSpecificThirteenthMonthPayModal = () => initializeModal('specific_thirteenth_month_pay_modal');
+            const closeSpecificThirteenthMonthPayModal = () => closeModal('specific_thirteenth_month_pay_modal');
+            const initializeThirteenthMonthPayVariableDeductionModal = () => initializeModal('add_thirteenth_month_pay_variable_deduction_modal');
+            const closeThirteenthMonthPayVariableDeductionModal = () => closeModal('add_thirteenth_month_pay_variable_deduction_modal');
+
+
+
+            // Event listeners for modals
+            document.addEventListener('openAccessPayslipModal', initializeAccessPayslipModal);
+            document.addEventListener('closeAccessPayslipModal', closeAccessPayslipModal);
+            document.addEventListener('openAddVariablePayslipDeductionModal', initializeAddVariablePayslipDeductionModal);
+            document.addEventListener('closeAddVariablePayslipDeductionModal', closeAddVariablePayslipDeductionModal);
+            document.addEventListener('openAddVariablePayslipCompensationModal', initializeAddVariablePayslipCompensationModal);
+            document.addEventListener('closeAddVariablePayslipCompensationModal', closeAddVariablePayslipCompensationModal);
+            document.addEventListener('openThirteenthMonthPayModal', initializeThirteenthMonthPayModal);
+            document.addEventListener('closeThirteenthMonthPayModal', closeThirteenthMonthPayModal);
+            document.addEventListener('openUserThirteenthMonthPayModal', initializeUserThirteenthMonthPayModal);
+            document.addEventListener('closeUserThirteenthMonthPayModal', closeUserThirteenthMonthPayModal);
+            document.addEventListener('openSpecificThirteenthMonthPayModal', initializeSpecificThirteenthMonthPayModal);
+            document.addEventListener('closeSpecificThirteenthMonthPayModal', closeSpecificThirteenthMonthPayModal);
+            document.addEventListener('openThirteenthMonthPayVariableDeductionModal', initializeThirteenthMonthPayVariableDeductionModal);
+            document.addEventListener('closeThirteenthMonthPayVariableDeductionModal', closeThirteenthMonthPayVariableDeductionModal);
+
+            document.addEventListener('updatePayslipData', () => {
+                updatePayslipData();
+            });
+
+            document.addEventListener('updateUserThirteenthMonthPayList', () => {
+                updateUserThirteenthMonthPayList();
+            });
+
+        });
+    </script>
+{% endblock %}

@@ -4,52 +4,11 @@
 {% block content %}
     {% include "navbar.html" %}
     <div class="flex flex-col items-center px-4 2xl:px-0 pt-6 xl:gap-4 dark:bg-gray-900">
-        {% comment %} <div id="alert-1" class="fixed m-0 sm:m-2 top-16 right-0 flex items-center p-4 mb-4 text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400" role="alert">
-            <svg class="flex-shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-            </svg>
-            <span class="sr-only">Info</span>
-            <div class="ms-3 text-sm font-medium">
-                A simple info alert with an <a href="#" class="font-semibold underline hover:no-underline">example link</a>. Give it a click if you like.
-            </div>
-            <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-blue-50 text-blue-500 rounded-lg focus:ring-2 focus:ring-blue-400 p-1.5 hover:bg-blue-200 inline-flex items-center justify-center h-8 w-8 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700" data-dismiss-target="#alert-1" aria-label="Close">
-                <span class="sr-only">Close</span>
-                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                </svg>
-            </button>
-        </div> {% endcomment %}
-        <div class="w-full xl:w-[100rem]">
+        <div class="w-full px-2 lg:px-10">
             <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white py-3 mt-10">User settings</h1>
             {% block profile_picture_section %}
                 <div id="profile_picture_section"
                      class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800 relative">
-                    <div id="profile_picture_alert"
-                         class="{% if show_alert %}absolute{% else %}hidden{% endif %} m-2 top-0 right-0 flex items-center p-4 mb-4 rounded-lg {% if error %}text-red-800 bg-red-50 dark:bg-gray-800 dark:text-red-400{% else %}text-green-800 bg-green-50 dark:bg-gray-800 dark:text-green-400{% endif %}"
-                         role="alert">
-                        <svg class="flex-shrink-0 w-4 h-4"
-                             aria-hidden="true"
-                             xmlns="http://www.w3.org/2000/svg"
-                             fill="currentColor"
-                             viewBox="0 0 20 20">
-                            <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-                        </svg>
-                        <span class="sr-only">Info</span>
-                        <div class="ms-3 text-sm font-medium">{{ alert_message }}</div>
-                        <button id="alert_dismiss_button"
-                                type="button"
-                                class="ms-auto -mx-1.5 -my-1.5 p-1.5 rounded-lg inline-flex items-center justify-center h-8 w-8 {% if error %}bg-red-50 text-red-500 focus:ring-2 focus:ring-red-400 hover:bg-red-200 dark:bg-gray-800 dark:text-red-400 dark:hover:bg-gray-700{% else %}bg-green-50 text-green-500 focus:ring-2 focus:ring-green-400 hover:bg-green-200 dark:bg-gray-800 dark:text-green-400 dark:hover:bg-gray-700{% endif %}"
-                                data-dismiss-target="#password_information_alert">
-                            <span class="sr-only">Close</span>
-                            <svg class="w-3 h-3"
-                                 aria-hidden="true"
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 fill="none"
-                                 viewBox="0 0 14 14">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                            </svg>
-                        </button>
-                    </div>
                     <div class="items-center sm:flex xl:block 2xl:flex sm:space-x-4 xl:space-x-0 2xl:space-x-4">
                         <img class="mb-4 rounded-lg w-28 h-28 sm:mb-0 xl:mb-4 2xl:mb-0"
                              src="{% if new_profile_picture %}{{ new_profile_picture }}{% else %}{% if request.user.userdetails.profile_picture %}{{ request.user.userdetails.profile_picture.url }}{% else %}{% static "assets\imgs\user-profile-icon.jpg" %}{% endif %}{% endif %}"
@@ -62,10 +21,8 @@
                                 <input name="profile_picture"
                                        class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
                                        type="file"
-                                       required
-                                       disabled>
+                                       required>
                                 <button type="submit"
-                                        disabled
                                         class="inline-flex items-center px-3 py-3 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
                                     <svg class="w-4 h-4 mr-2 -ml-1"
                                          fill="currentColor"
@@ -86,32 +43,6 @@
                 <div id="profile_information_section"
                      class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800 relative">
                     <h3 class="mb-4 text-xl font-semibold dark:text-white">General Profile Information</h3>
-                    <div id="general_information_alert"
-                         class="{% if show_alert %}absolute{% else %}hidden{% endif %} m-2 top-0 right-0 flex items-center p-4 mb-4 rounded-lg text-green-800 bg-green-50 dark:bg-gray-800 dark:text-green-400"
-                         role="alert">
-                        <svg class="flex-shrink-0 w-4 h-4"
-                             aria-hidden="true"
-                             xmlns="http://www.w3.org/2000/svg"
-                             fill="currentColor"
-                             viewBox="0 0 20 20">
-                            <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-                        </svg>
-                        <span class="sr-only">Info</span>
-                        <div class="ms-3 text-sm font-medium">{{ alert_message }}</div>
-                        <button id="alert_dismiss_button"
-                                type="button"
-                                class="ms-auto -mx-1.5 -my-1.5 p-1.5 rounded-lg inline-flex items-center justify-center h-8 w-8 bg-green-50 text-green-500 focus:ring-2 focus:ring-green-400 hover:bg-green-200 dark:bg-gray-800 dark:text-green-400 dark:hover:bg-gray-700"
-                                data-dismiss-target="#general_information_alert">
-                            <span class="sr-only">Close</span>
-                            <svg class="w-3 h-3"
-                                 aria-hidden="true"
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 fill="none"
-                                 viewBox="0 0 14 14">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                            </svg>
-                        </button>
-                    </div>
                     <form hx-post="{% url "core:profile" %}">
                         <div class="grid grid-cols-6 gap-6">
                             <div class="col-span-6 sm:col-span-3">
@@ -192,6 +123,25 @@
                                        id="date_of_birth"
                                        class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                        value="{{ current_user.userdetails.str_date_of_birth }}">
+                            </div>
+                            <div class="col-span-6 sm:col-span-3">
+                                <div class="flex flex-row justify-between">
+                                    <label for="gender"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Gender
+                                    </label>
+                                </div>
+                                <select id="gender"
+                                        name="gender"
+                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                    <option value="">Choose Gender...</option>
+                                    {% for gender_detail in genders_list %}
+                                        <option value="{{ gender_detail.0 }}"
+                                                {% if gender_detail.0 == current_user.userdetails.gender %}selected{% endif %}>
+                                            {{ gender_detail.1 }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
                             </div>
                             <div class="col-span-6 sm:col-span-3">
                                 <label for="phone_number"
@@ -276,19 +226,73 @@
                                     </div>
                                 {% endblock %}
                             </div>
+                            {% if not current_user.userdetails.is_hr %}
+                                <div class="col-span-6 sm:col-span-3">
+                                    <label for="department"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Department
+                                    </label>
+                                    <select id="department"
+                                            name="department"
+                                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if current_user.userdetails.department and not current_user.userdetails.is_hr %}hidden{% endif %}">
+                                        <option value="">Choose a Department...</option>
+                                        {% for department_details in department_list %}
+                                            <option value="{{ department_details.id }}"
+                                                    {% if department_details.id == current_user.userdetails.department.id %}selected{% endif %}>
+                                                {{ department_details.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="text"
+                                           name="department_display"
+                                           id="department_display"
+                                           class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if current_user.userdetails.is_hr %}hidden{% endif %}"
+                                           value="{{ current_user.userdetails.department.name }}"
+                                           readonly
+                                           disabled>
+                                </div>
+                                <div class="col-span-6 sm:col-span-3">
+                                    <label for="rank"
+                                           class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        Rank
+                                    </label>
+                                    <input type="text"
+                                           name="rank"
+                                           id="rank"
+                                           class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 {% if current_user.userdetails.str_date_of_hiring %}hidden{% endif %}"
+                                           value="{% if current_user.userdetails.rank %}{{ current_user.userdetails.rank }}{% endif %}">
+                                    <input type="text"
+                                           name="rank_display"
+                                           id="rank_display"
+                                           class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if not current_user.userdetails.str_date_of_hiring %}hidden{% endif %}"
+                                           value="{% if current_user.userdetails.rank %}{{ current_user.userdetails.rank }}{% endif %}"
+                                           readonly
+                                           disabled>
+                                </div>
+                            {% endif %}
                             <div class="col-span-6 sm:col-span-3">
-                                <label for="rank"
+                                <label for="role"
                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                                    Rank
+                                    Role
                                 </label>
+                                <select id="role"
+                                        name="role"
+                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if not current_user.userdetails.is_hr %}hidden{% endif %}">
+                                    <option value="">Choose a Role...</option>
+                                    {% for role in role_list %}
+                                        <option value="{{ role.0 }}"
+                                                {% if role.0 == current_user.userdetails.role %}selected{% endif %}>
+                                            {{ role.1 }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
                                 <input type="text"
-                                       name="rank"
-                                       id="rank"
-                                       class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                       placeholder="Enter your rank"
-                                       value="{% if current_user.userdetails.rank %}{{ current_user.userdetails.rank }}{% endif %}"
-                                       disabled
-                                       readonly>
+                                       name="role_display"
+                                       id="role_display"
+                                       class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if current_user.userdetails.is_hr %}hidden{% endif %}"
+                                       value="{% if current_user.userdetails.role %}{{ current_user.userdetails.get_user_full_user_role }}{% endif %}"
+                                       readonly
+                                       disabled>
                             </div>
                             <div class="col-span-6 sm:col-span-3">
                                 <div class="flex flex-row justify-between">
@@ -309,11 +313,16 @@
                                     {% endif %}
                                 </p>
                             </div>
-                            {% if current_user.userdetails.str_date_of_hiring %}
+                            {% if not current_user.userdetails.is_hr %}
                                 <input type="date"
                                        name="date_of_hiring"
                                        id="date_of_hiring"
-                                       class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                       class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 {% if current_user.userdetails.str_date_of_hiring %}hidden{% endif %}"
+                                       value="{{ current_user.userdetails.str_date_of_hiring }}">
+                                <input type="date"
+                                       name="date_of_hiring_display"
+                                       id="date_of_hiring_display"
+                                       class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if not current_user.userdetails.str_date_of_hiring %}hidden{% endif %}"
                                        value="{{ current_user.userdetails.str_date_of_hiring }}"
                                        readonly
                                        disabled>
@@ -321,118 +330,82 @@
                                 <input type="date"
                                        name="date_of_hiring"
                                        id="date_of_hiring"
-                                       class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                       class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 {% if current_user.userdetails.str_date_of_hiring and not current_user.userdetails.is_hr %}hidden{% endif %}"
                                        value="{{ current_user.userdetails.str_date_of_hiring }}">
                             {% endif %}
-                        </div>
-                        <div class="col-span-6 sm:col-span-3">
-                            <label for="department"
-                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                                Department
-                            </label>
-                            <select id="department"
-                                    name="department"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                                <option value="">Choose a Department...</option>
-                                {% for department_details in department_list %}
-                                    <option value="{{ department_details.id }}"
-                                            {% if department_details.id == current_user.userdetails.department.id %}selected{% endif %}>
-                                        {{ department_details.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
                         </div>
                         <div class="col-span-6 sm:col-span-3">
                             <label for="employee_number"
                                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
                                 Employee Number
                             </label>
-                            {% if current_user.userdetails.employee_number %}
+                            {% if not current_user.userdetails.is_hr %}
                                 <input type="text"
-                                       id="employee_number"
-                                       name="employee_number"
-                                       class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                       id="employee_number_display"
+                                       name="employee_number_display"
+                                       class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500 {% if not current_user.userdetails.employee_number %}hidden{% endif %}"
                                        value="{{ current_user.userdetails.employee_number }}"
                                        disabled
                                        readonly>
+                                <input type="text"
+                                       id="employee_number"
+                                       name="employee_number"
+                                       class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 {% if current_user.userdetails.employee_number %}hidden{% endif %}"
+                                       placeholder="Enter your employee ID"
+                                       value="{% if current_user.userdetails.employee_number %}{{ current_user.userdetails.employee_number }}{% endif %}">
                             {% else %}
                                 <input type="text"
                                        id="employee_number"
                                        name="employee_number"
                                        class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                       placeholder="Enter your employee ID">
+                                       placeholder="Enter your employee ID"
+                                       value="{{ current_user.userdetails.employee_number }}">
                             {% endif %}
                         </div>
                         <div class="col-span-6 sm:col-full">
                             <button class="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                                    type="submit">Save Details</button>
+                                    type="submit">Save</button>
                         </div>
                     </div>
                 </form>
             </div>
         {% endblock %}
-        {% comment %} {% block biometric_configuration_section %}
-                <div id="biometric_configuration_section" class="lg:w-[50%] p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800 relative">
-                    <h3 class="mb-4 text-xl font-semibold dark:text-white">Biometric Configuration</h3>
-                    <div id="biometric_configuration_alert" class="{% if show_alert %}absolute{% else %}hidden{% endif %} m-2 top-0 right-0 flex items-center p-4 mb-4 rounded-lg text-green-800 bg-green-50 dark:bg-gray-800 dark:text-green-400" role="alert">
-                        <svg class="flex-shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-                        </svg>
-                        <span class="sr-only">Info</span>
-                        <div class="ms-3 text-sm font-medium">{{ alert_message }}</div>
-                        <button id="alert_dismiss_button" type="button" class="ms-auto -mx-1.5 -my-1.5 p-1.5 rounded-lg inline-flex items-center justify-center h-8 w-8 bg-green-50 text-green-500 focus:ring-2 focus:ring-green-400 hover:bg-green-200 dark:bg-gray-800 dark:text-green-400 dark:hover:bg-gray-700" data-dismiss-target="#biometric_configuration_alert">
-                            <span class="sr-only">Close</span>
-                            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                            </svg>
-                        </button>
-                    </div>
-                    <form hx-post="{% url "core:modify_user_biometric_details" current_user.id %}">
-                        <div class="grid grid-cols-6 gap-6">
-                            <div class="col-span-6 sm:col-span-3">
-                                <label for="uid_in_device" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                                    Biometric Device User ID
-                                </label>
-                                <input type="text" name="uid_in_device" id="uid_in_device" class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="UID In Biometric Device" value="{% if current_user.biometricdetail.uid_in_device %}{{ current_user.biometricdetail.uid_in_device }}{% endif %}" required>
-                            </div>
-                            <div class="col-span-6 sm:col-full">
-                                <button class="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800" type="submit">Save Details</button>
-                            </div>
+        {% block biometric_configuration_section %}
+            <div id="biometric_configuration_section"
+                 class="lg:w-[50%] p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800 relative">
+                <h3 class="mb-4 text-xl font-semibold dark:text-white">Biometric Configuration</h3>
+                <form hx-post="{% url "core:modify_user_biometric_details" current_user.id %}"
+                      hx-vals='{"user_profile": "True"}'>
+                    <div class="grid grid-cols-6 gap-6">
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="user_id_in_device"
+                                   class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                Biometric Device User ID
+                            </label>
+                            <input type="text"
+                                   name="user_id_in_device"
+                                   id="user_id_in_device"
+                                   class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                   placeholder="UID In Biometric Device"
+                                   value="{% if current_user.biometricdetail.user_id_in_device %}{{ current_user.biometricdetail.user_id_in_device }}{% endif %}"
+                                   required
+                                   {% if current_user.biometricdetail.user_id_in_device %}disabled readonly{% endif %}>
                         </div>
-                    </form>
-                </div>
-        {% endblock %} {% endcomment %}
+                        {% if not current_user.biometricdetail.user_id_in_device %}
+                            <div class="col-span-6 sm:col-full">
+                                <button class="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                        type="submit">Save</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        {% endblock %}
         {% block password_information_section %}
             <div id="password_information_section"
                  class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800 relative">
                 <h3 class="mb-4 text-xl font-semibold dark:text-white">Password Information</h3>
-                <div id="password_information_alert"
-                     class="{% if show_alert %}absolute{% else %}hidden{% endif %} m-2 top-0 right-0 flex items-center p-4 mb-4 rounded-lg {% if error %}text-red-800 bg-red-50 dark:bg-gray-800 dark:text-red-400{% else %}text-green-800 bg-green-50 dark:bg-gray-800 dark:text-green-400{% endif %}"
-                     role="alert">
-                    <svg class="flex-shrink-0 w-4 h-4"
-                         aria-hidden="true"
-                         xmlns="http://www.w3.org/2000/svg"
-                         fill="currentColor"
-                         viewBox="0 0 20 20">
-                        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-                    </svg>
-                    <span class="sr-only">Info</span>
-                    <div class="ms-3 text-sm font-medium">{{ alert_message }}</div>
-                    <button id="alert_dismiss_button"
-                            type="button"
-                            class="ms-auto -mx-1.5 -my-1.5 p-1.5 rounded-lg inline-flex items-center justify-center h-8 w-8 {% if error %}bg-red-50 text-red-500 focus:ring-2 focus:ring-red-400 hover:bg-red-200 dark:bg-gray-800 dark:text-red-400 dark:hover:bg-gray-700{% else %}bg-green-50 text-green-500 focus:ring-2 focus:ring-green-400 hover:bg-green-200 dark:bg-gray-800 dark:text-green-400 dark:hover:bg-gray-700{% endif %}"
-                            data-dismiss-target="#password_information_alert">
-                        <span class="sr-only">Close</span>
-                        <svg class="w-3 h-3"
-                             aria-hidden="true"
-                             xmlns="http://www.w3.org/2000/svg"
-                             fill="none"
-                             viewBox="0 0 14 14">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                        </svg>
-                    </button>
-                </div>
-                <form hx-post="{% url "core:change_user_password" %}">
+                <form hx-post="{% url 'core:change_user_password' %}">
                     <div class="grid grid-cols-6 gap-6">
                         <div class="col-span-6 sm:col-span-3">
                             <label for="current_password"
@@ -449,20 +422,32 @@
                                 <button type="button"
                                         class="absolute inset-y-0 right-0 pr-3 flex items-center"
                                         id="toggle_current_password_visibility">
-                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                         class="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-500"
-                                         viewBox="0 0 20 20"
-                                         fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 12a2 2 0 100-4 2 2 0 000 4zM2 10a8 8 0 1116 0 8 8 0 01-16 0zm18 0a10 10 0 10-20 0 10 10 0 0020 0z" clip-rule="evenodd" />
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z" />
+                                        <path stroke="currentColor" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    </svg>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white hidden"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M3.933 13.909A4.357 4.357 0 0 1 3 12c0-1 4-6 9-6m7.6 3.8A5.068 5.068 0 0 1 21 12c0 1-3 6-9 6-.314 0-.62-.014-.918-.04M5 19 19 5m-4 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                     </svg>
                                 </button>
                             </div>
                         </div>
                         <div class="col-span-6 sm:col-span-3">
-                            <label for="password"
+                            <label for="new_password"
                                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                                New
-                                password
+                                New password
                             </label>
                             <div class="relative">
                                 <input type="password"
@@ -474,11 +459,24 @@
                                 <button type="button"
                                         class="absolute inset-y-0 right-0 pr-3 flex items-center"
                                         id="toggle_new_password_visibility">
-                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                         class="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-500"
-                                         viewBox="0 0 20 20"
-                                         fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 12a2 2 0 100-4 2 2 0 000 4zM2 10a8 8 0 1116 0 8 8 0 01-16 0zm18 0a10 10 0 10-20 0 10 10 0 0020 0z" clip-rule="evenodd" />
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z" />
+                                        <path stroke="currentColor" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    </svg>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white hidden"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M3.933 13.909A4.357 4.357 0 0 1 3 12c0-1 4-6 9-6m7.6 3.8A5.068 5.068 0 0 1 21 12c0 1-3 6-9 6-.314 0-.62-.014-.918-.04M5 19 19 5m-4 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                     </svg>
                                 </button>
                             </div>
@@ -487,8 +485,7 @@
                         <div class="col-span-6 sm:col-span-3">
                             <label for="confirm_password"
                                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                                Confirm
-                                password
+                                Confirm password
                             </label>
                             <div class="relative">
                                 <input type="password"
@@ -500,11 +497,24 @@
                                 <button type="button"
                                         class="absolute inset-y-0 right-0 pr-3 flex items-center"
                                         id="toggle_confirm_password_visibility">
-                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                         class="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-500"
-                                         viewBox="0 0 20 20"
-                                         fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 12a2 2 0 100-4 2 2 0 000 4zM2 10a8 8 0 1116 0 8 8 0 01-16 0zm18 0a10 10 0 10-20 0 10 10 0 0020 0z" clip-rule="evenodd" />
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z" />
+                                        <path stroke="currentColor" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    </svg>
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white hidden"
+                                         aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         width="24"
+                                         height="24"
+                                         fill="none"
+                                         viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M3.933 13.909A4.357 4.357 0 0 1 3 12c0-1 4-6 9-6m7.6 3.8A5.068 5.068 0 0 1 21 12c0 1-3 6-9 6-.314 0-.62-.014-.918-.04M5 19 19 5m-4 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                     </svg>
                                 </button>
                             </div>
@@ -522,49 +532,6 @@
 {% endblock %}
 {% block javascript %}
     <script>
-        $(document).ready(function() {
-            $('#toggle_current_password_visibility').click(function() {
-                const passwordInput = $('#current_password');
-                const icon = $('#toggle_current_password_visibility svg');
-
-                if (passwordInput.attr('type') === 'password') {
-                    passwordInput.attr('type', 'text');
-                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
-                } else {
-                    passwordInput.attr('type', 'password');
-                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
-                }
-            });
-
-            $('#toggle_new_password_visibility').click(function() {
-                const passwordInput = $('#new_password');
-                const icon = $('#toggle_new_password_visibility svg');
-
-                if (passwordInput.attr('type') === 'password') {
-                    passwordInput.attr('type', 'text');
-                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
-                } else {
-                    passwordInput.attr('type', 'password');
-                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
-                }
-            });
-
-            $('#toggle_confirm_password_visibility').click(function() {
-                const passwordInput = $('#confirm_password');
-                const icon = $('#toggle_confirm_password_visibility svg');
-
-                if (passwordInput.attr('type') === 'password') {
-                    passwordInput.attr('type', 'text');
-                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
-                } else {
-                    passwordInput.attr('type', 'password');
-                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
-                }
-            });
-
-        });
-    </script>
-    <script>
         // Function to attach event handlers htmx afterSwap
         function attachEventHandlers() {
             $('[data-dismiss-target]').on('click', function() {
@@ -578,6 +545,31 @@
 
         $(document).on('htmx:afterSwap', function(event) {
             attachEventHandlers();
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const toggleCurrentPasswordButton = document.getElementById("toggle_current_password_visibility");
+            const currentPasswordInput = document.getElementById("current_password");
+            const toggleNewPasswordButton = document.getElementById("toggle_new_password_visibility");
+            const newPasswordInput = document.getElementById("new_password");
+            const toggleConfirmPasswordButton = document.getElementById("toggle_confirm_password_visibility");
+            const confirmPasswordInput = document.getElementById("confirm_password");
+
+            function updateIconVisibility(input, button) {
+                const isPassword = input.type === "password";
+                button.querySelector('svg:nth-child(1)').classList.toggle("hidden", !isPassword);
+                button.querySelector('svg:nth-child(2)').classList.toggle("hidden", isPassword);
+            }
+
+            [toggleCurrentPasswordButton, toggleNewPasswordButton, toggleConfirmPasswordButton].forEach((button, index) => {
+                button.addEventListener("click", function() {
+                    const input = index === 0 ? currentPasswordInput : index === 1 ? newPasswordInput : confirmPasswordInput;
+                    input.type = input.type === "password" ? "text" : "password";
+                    updateIconVisibility(input, button);
+                });
+                updateIconVisibility(index === 0 ? currentPasswordInput : index === 1 ? newPasswordInput : confirmPasswordInput, button);
+            });
         });
     </script>
 {% endblock %}
