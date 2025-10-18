@@ -1,6 +1,5 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import type { JWT } from "@auth/core/jwt";
 
 declare module "@auth/core/types" {
   interface User {
@@ -131,8 +130,7 @@ export const { auth, handlers } = NextAuth({
               }
             }
           }
-         } catch (error) {
-         }
+        } catch (_error) {}
       }
 
       return token;
@@ -146,7 +144,7 @@ export const { auth, handlers } = NextAuth({
     },
   },
   events: {
-    async signOut(message: any) {
+    async signOut(message: { token?: { refreshToken?: string } }) {
       // Blacklist the refresh token on the backend
       if (message.token?.refreshToken) {
         try {
@@ -162,8 +160,7 @@ export const { auth, handlers } = NextAuth({
               }),
             },
           );
-         } catch (error) {
-         }
+        } catch (_error) {}
       }
     },
   },
