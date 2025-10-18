@@ -31,7 +31,7 @@ class UserSerializerTest(TestCase):
         self.assertEqual(data["middle_name"], "M")
         self.assertEqual(data["employee_number"], "EMP001")
         self.assertEqual(data["user_role"], "EMP")
-        self.assertEqual(data["department"], {"name": self.department.name})
+        self.assertEqual(data["department"], {"id": self.department.id, "name": self.department.name})
 
     def test_user_deserialization(self):
         """Test deserializing user data"""
