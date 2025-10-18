@@ -227,7 +227,7 @@ export default function UserManagement() {
     } catch (_error) {
       // Error handled silently
     }
-  }, [search, session]);
+  }, [search, session?.accessToken]);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -236,8 +236,24 @@ export default function UserManagement() {
   }, [status, router]);
 
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    if (!session?.accessToken) return;
+    const fetchData = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (search) params.append("search", search);
+        const res = await authenticatedFetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/?${params}`,
+        );
+        if (res.ok) {
+          const data = await res.json();
+          setUsers(data);
+        }
+      } catch (_error) {
+        // Error handled silently
+      }
+    };
+    fetchData();
+  }, [search, session?.accessToken]);
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     if (!session?.accessToken) return;
