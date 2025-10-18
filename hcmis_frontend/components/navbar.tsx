@@ -56,12 +56,12 @@ export function Navbar() {
             </span>
           </Link>
         </div>
-        <div className="flex justify-between items-center lg:order-2">
+        <div className="flex justify-between items-center lg:order-2 gap-1.5">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5"
+            className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 cursor-pointer"
           >
             <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -71,7 +71,7 @@ export function Navbar() {
           <NavigationMenu viewport={true}>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <NavigationMenuTrigger className="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600">
+                <NavigationMenuTrigger className="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600 cursor-pointer">
                   <Grid3X3 className="h-6 w-6" />
                   <span className="sr-only">Open apps menu</span>
                 </NavigationMenuTrigger>
@@ -291,22 +291,17 @@ export function Navbar() {
           {/* User Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 flex-shrink-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
-              >
-                <Avatar className="w-8 h-8">
-                  <AvatarImage
-                    src={
-                      session?.user?.profilePicture || "/user-profile-icon.jpg"
-                    }
-                    alt="User Profile"
-                  />
-                  <AvatarFallback>
-                    {session?.user?.name?.charAt(0) || "U"}
-                  </AvatarFallback>
-                </Avatar>
-              </Button>
+              <Avatar className="w-8 h-8 cursor-pointer">
+                <AvatarImage
+                  src={
+                    session?.user?.profilePicture || "/user-profile-icon.jpg"
+                  }
+                  alt="User Profile"
+                />
+                <AvatarFallback>
+                  {session?.user?.name?.charAt(0) || "U"}
+                </AvatarFallback>
+              </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end">
               <div className="py-3 px-4">
