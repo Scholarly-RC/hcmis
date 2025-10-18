@@ -62,7 +62,7 @@ function ActionsCell({
     setLoading(true);
     try {
       const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/${department.id}/`,
+        `/api/departments/${department.id}/`,
         {
           method: "DELETE",
         },
@@ -177,9 +177,7 @@ export default function DepartmentManagement() {
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
-      const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/?${params}`,
-      );
+      const res = await authenticatedFetch(`/api/departments/?${params}`);
       if (res.ok) {
         const data = await res.json();
         setDepartments(data);
@@ -213,8 +211,8 @@ export default function DepartmentManagement() {
     try {
       const method = selectedDepartment ? "PUT" : "POST";
       const url = selectedDepartment
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/${selectedDepartment.id}/`
-        : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/`;
+        ? `/api/departments/${selectedDepartment.id}/`
+        : `/api/departments/`;
       const res = await authenticatedFetch(url, {
         method,
         headers: {

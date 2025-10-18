@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -146,9 +147,7 @@ export default function ModifyUserDialog({
     if (!session?.accessToken || !userId) return;
     setLoading(true);
     try {
-      const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${userId}/`,
-      );
+      const res = await authenticatedFetch(`/api/users/${userId}/`);
       if (res.ok) {
         const data = await res.json();
         setUser(data);
@@ -182,9 +181,7 @@ export default function ModifyUserDialog({
   const fetchDepartments = useCallback(async () => {
     if (!session?.accessToken) return;
     try {
-      const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/`,
-      );
+      const res = await authenticatedFetch(`/api/departments/`);
       if (res.ok) {
         const data = await res.json();
         setDepartments(data);
@@ -217,16 +214,10 @@ export default function ModifyUserDialog({
         ...processedData,
         department: processedData.department || null,
       };
-      const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${userId}/`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        },
-      );
+      const res = await authenticatedFetch(`/api/users/${userId}/`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
       if (res.ok) {
         toast.success("User updated successfully");
         onSuccess?.();
@@ -251,7 +242,9 @@ export default function ModifyUserDialog({
           </DialogDescription>
         </DialogHeader>
         {loading ? (
-          <div>Loading...</div>
+          <div className="flex justify-center">
+            <Loader className="animate-spin" />
+          </div>
         ) : user ? (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

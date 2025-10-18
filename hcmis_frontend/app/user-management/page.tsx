@@ -82,7 +82,7 @@ function ActionsCell({
     setLoading(true);
     try {
       const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${user.id}/toggle_status/`,
+        `/api/users/${user.id}/toggle_status/`,
         {
           method: "PATCH",
         },
@@ -217,9 +217,7 @@ export default function UserManagement() {
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
-      const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/?${params}`,
-      );
+      const res = await authenticatedFetch(`/api/users/?${params}`);
       if (res.ok) {
         const data = await res.json();
         setUsers(data);
@@ -241,9 +239,7 @@ export default function UserManagement() {
       try {
         const params = new URLSearchParams();
         if (search) params.append("search", search);
-        const res = await authenticatedFetch(
-          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/?${params}`,
-        );
+        const res = await authenticatedFetch(`/api/users/?${params}`);
         if (res.ok) {
           const data = await res.json();
           setUsers(data);
@@ -290,13 +286,10 @@ export default function UserManagement() {
     const formData = new FormData();
     formData.append("user_list", importFile);
     try {
-      const res = await authenticatedFetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/bulk_import/`,
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
+      const res = await authenticatedFetch(`/api/users/bulk_import/`, {
+        method: "POST",
+        body: formData,
+      });
       if (res.ok) {
         toast.success("Users imported successfully");
         setImportDialogOpen(false);
