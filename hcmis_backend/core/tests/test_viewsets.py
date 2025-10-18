@@ -17,6 +17,7 @@ class UserViewSetTest(APITestCase):
             first_name="John",
             last_name="Doe",
             employee_number="EMP001",
+            user_role=User.Role.HR,
         )
         # Create another user for testing
         self.other_user = User.objects.create_user(
@@ -83,7 +84,9 @@ class UserViewSetTest(APITestCase):
     def test_bulk_import_users(self):
         """Test bulk importing users"""
         from io import BytesIO
+
         from openpyxl import Workbook
+
         wb = Workbook()
         ws = wb.active
         ws.append(["Email", "Employee ID"])
@@ -95,6 +98,43 @@ class UserViewSetTest(APITestCase):
         response = self.client.post(url, {"user_list": bio}, format="multipart")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("users successfully added", response.data["message"])
+
+    def test_create_user_non_hr_forbidden(self):
+        """Test that non-HR users cannot create users"""
+        # Create a non-HR user
+        non_hr_user = User.objects.create_user(
+            username="employee",
+            email="employee@example.com",
+            first_name="Jane",
+            last_name="Employee",
+            employee_number="EMP002",
+            user_role=User.Role.EMPLOYEE,  # Not HR
+        )
+        self.client.force_authenticate(user=non_hr_user)
+        url = reverse("core:user-list")
+        data = {
+            "username": "newuser",
+            "email": "new@example.com",
+            "first_name": "Jane",
+            "last_name": "Smith",
+            "password": "testpass123",
+        }
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_create_user_frontend_payload(self):
+        """Test creating a user with frontend-like payload (no username, with employee_id)"""
+        url = reverse("core:user-list")
+        data = {
+            "first_name": "Jane",
+            "last_name": "Smith",
+            "email": "frontend@example.com",
+            "employee_id": "EMP123",
+            "password": "password123",
+        }
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(User.objects.filter(email="frontend@example.com").count(), 1)
 
 
 class DepartmentViewSetTest(APITestCase):
