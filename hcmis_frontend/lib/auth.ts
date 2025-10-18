@@ -11,6 +11,7 @@ declare module "@auth/core/types" {
   interface Session {
     accessToken?: string;
     refreshToken?: string;
+    error?: string;
     user: {
       name?: string;
       email?: string;
@@ -24,6 +25,7 @@ declare module "@auth/core/jwt" {
   interface JWT {
     accessToken?: string;
     refreshToken?: string;
+    error?: string;
     role?: string;
     profilePicture?: string;
   }
