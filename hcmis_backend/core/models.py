@@ -1,13 +1,13 @@
 import datetime
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from core.utils import date_to_string, get_user_profile_picture_directory_path
 
 
-class UserDetails(models.Model):
+class User(AbstractUser):
     class EducationalAttainment(models.TextChoices):
         HIGH_SCHOOL = "HS", _("High School")
         VOCATIONAL = "VC", _("Vocational")
@@ -41,7 +41,6 @@ class UserDetails(models.Model):
         METHODIST = "MET", _("Methodist")
         CHURCH_OF_CHRIST = "COC", _("Church of Christ")
 
-    user = models.OneToOneField(User, on_delete=models.RESTRICT, primary_key=True)
     middle_name = models.CharField(
         _("User Middle Name"), max_length=100, null=True, blank=True
     )
@@ -105,24 +104,24 @@ class UserDetails(models.Model):
     updated = models.DateField(auto_now=True, null=True, blank=True)
 
     class Meta:
-        verbose_name_plural = "User Details"
+        verbose_name_plural = "Users"
 
     def __str__(self):
-        return f"User Details of USER {self.user.id}"
+        return self.get_full_name()
 
     def get_user_fullname(self):
         user_name_values = [
-            self.user.first_name,
+            self.first_name,
             f"{self.middle_name[0]}." if self.middle_name else "",
-            self.user.last_name,
+            self.last_name,
         ]
         return " ".join(user_name_values)
 
     def get_user_complete_fullname(self):
         user_name_values = [
-            self.user.first_name,
+            self.first_name,
             self.middle_name if self.middle_name else "",
-            self.user.last_name,
+            self.last_name,
         ]
         return " ".join(user_name_values)
 
@@ -172,18 +171,7 @@ class UserDetails(models.Model):
         return self.user_role == self.Role.DEPARTMENT_HEAD
 
     def is_employee(self):
-        return self.user_role == self.Role.EMPLOYEE | self.user_role is None
-
-
-class BiometricDetail(models.Model):
-    user = models.OneToOneField(User, on_delete=models.RESTRICT, null=True, blank=True)
-    uid_in_device = models.IntegerField(_("Biometric UID"), null=True, blank=True)
-
-    class Meta:
-        verbose_name_plural = "Biometric Details"
-
-    def __str__(self):
-        return f"{self.user.get_full_name()} - {self.uid_in_device}"
+        return self.user_role == self.Role.EMPLOYEE or self.user_role is None
 
 
 class Department(models.Model):

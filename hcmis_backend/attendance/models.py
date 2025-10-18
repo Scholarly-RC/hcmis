@@ -1,7 +1,6 @@
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-
-from core.models import BiometricDetail
 
 
 # Create your models here.
@@ -14,7 +13,7 @@ class Attendance(models.Model):
         OVERTIME_OUT = "OT_OUT", _("Overtime Out")
 
     user = models.ForeignKey(
-        BiometricDetail, on_delete=models.RESTRICT, null=True, blank=True
+        settings.AUTH_USER_MODEL, on_delete=models.RESTRICT, null=True, blank=True
     )
     user_id_from_device = models.IntegerField(
         _("Attendance UID From Device"), null=True, blank=True
