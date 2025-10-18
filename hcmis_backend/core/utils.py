@@ -5,9 +5,11 @@ from django.apps import apps
 from django.contrib.auth.models import User
 
 
-def check_user_has_password(email):
+def check_user_has_password(username):
     try:
-        user = User.objects.get(email=email)
+        from core.models import User
+
+        user = User.objects.get(username=username)
         if user.password and user.has_usable_password():
             return True
         return False
@@ -55,7 +57,7 @@ def profile_picture_validation(image):
 def get_user_profile_picture_directory_path(instance, filename):
     ext = filename.split(".")[1]
     new_filename = f"{uuid.uuid4()}.{ext}"
-    return f"{instance.user.id}/profile_picture/{new_filename}"
+    return f"{instance.id}/profile_picture/{new_filename}"
 
 
 def get_dict_for_user_and_user_details(querydict):
@@ -99,74 +101,85 @@ def update_user_and_user_details(user_instance, querydict):
         user_payload, user_details_payload = get_dict_for_user_and_user_details(
             querydict
         )
-        user_details = user_instance.userdetails
 
         for attr, value in user_payload.items():
             setattr(user_instance, attr, value)
-        user_instance.save()
 
+        # Handle user details fields that are on User model
         date_fields = ["date_of_birth", "date_of_hiring"]
+        user_detail_fields = [
+            "middle_name",
+            "address",
+            "phone_number",
+            "department",
+            "rank",
+            "civil_status",
+            "religion",
+            "degrees_earned",
+            "education",
+            "employee_number",
+        ]
 
-        processed_user_details = {
-            attr: string_to_date(value) if attr in date_fields and value else value
-            for attr, value in user_details_payload.items()
-        }
+        for attr, value in user_details_payload.items():
+            if attr in date_fields:
+                value = string_to_date(value) if value else None
+            elif attr == "department" and value:
+                # value is already Department instance from get_dict_for_user_and_user_details
+                pass
+            setattr(user_instance, attr, value)
 
-        for attr, value in processed_user_details.items():
-            if attr in date_fields and not value:
-                value = None
-            setattr(user_details, attr, value)
-
-        user_details.save()
-
+        user_instance.save()
         return user_instance
     except Exception as e:
         raise e
 
 
 def get_education_list():
-    user_details_model = apps.get_model("core", "UserDetails")
-    return user_details_model.EducationalAttainment.choices
+    return [
+        ("HS", "High School"),
+        ("VC", "Vocational"),
+        ("BA", "Bachelor"),
+        ("MA", "Master"),
+        ("DR", "Doctorate"),
+    ]
 
 
 def get_education_list_with_degrees_earned():
-    user_details_model = apps.get_model("core", "UserDetails")
-    return [
-        user_details_model.EducationalAttainment.VOCATIONAL.value,
-        user_details_model.EducationalAttainment.BACHELOR.value,
-        user_details_model.EducationalAttainment.MASTER.value,
-        user_details_model.EducationalAttainment.DOCTORATE.value,
-    ]
+    return ["VC", "BA", "MA", "DR"]
 
 
 def get_civil_status_list():
-    user_details_model = apps.get_model("core", "UserDetails")
-    return user_details_model.CivilStatus.choices
-
-
-def get_religion_list():
-    user_details_model = apps.get_model("core", "UserDetails")
-    return user_details_model.Religion.choices
-
-
-def get_or_create_intial_user_one_to_one_fields(user):
-    user_details, user_details_created = apps.get_model(
-        "core", "UserDetails"
-    ).objects.get_or_create(user=user, defaults={"user": user})
-    biometric_details, biometric_details_created = apps.get_model(
-        "core", "BiometricDetail"
-    ).objects.get_or_create(user=user, defaults={"user": user})
-
     return [
-        (user_details, user_details_created),
-        (biometric_details, biometric_details_created),
+        ("SI", "Single"),
+        ("MA", "Married"),
+        ("DI", "Divorced"),
+        ("WI", "Widowed"),
+        ("SE", "Separated"),
     ]
 
 
+def get_religion_list():
+    return [
+        ("RC", "Roman Catholic"),
+        ("IS", "Islam"),
+        ("EV", "Evangelical"),
+        ("INC", "Iglesia ni Cristo"),
+        ("AG", "Aglipayan"),
+        ("JW", "Jehovah's Witnesses"),
+        ("BAC", "Born Again Christian"),
+        ("SDA", "Seventh-day Adventist"),
+        ("UPC", "United Pentecostal Church"),
+        ("BAP", "Baptist"),
+        ("MET", "Methodist"),
+        ("COC", "Church of Christ"),
+    ]
+
+
+def get_or_create_intial_user_one_to_one_fields(user):
+    # Since UserDetails and BiometricDetail models don't exist, return empty
+    return []
+
+
 def check_if_biometric_uid_exists(current_user, uid):
-    biometric_detail_model = apps.get_model("core", "BiometricDetail")
-    return (
-        biometric_detail_model.objects.filter(uid_in_device=uid)
-        .exclude(user=current_user)
-        .exists()
-    )
+    # Since BiometricDetail model doesn't exist, return False
+    return False

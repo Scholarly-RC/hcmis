@@ -1,3 +1,7 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "hris.settings"
+python_files = ["test_*.py", "*_test.py"]
+
 [project]
 name = "hcmis-backend"
 version = "0.1.0"
@@ -12,6 +16,7 @@ dependencies = [
     "cssbeautifier==1.15.1",
     "dj-database-url==2.2.0",
     "django==5.0.5",
+    "django-cors-headers>=4.9.0",
     "django-extensions==3.2.3",
     "django-htmx==1.18.0",
     "django-render-block==0.9.2",
@@ -33,6 +38,8 @@ dependencies = [
     "pathspec==0.12.1",
     "platformdirs==4.2.1",
     "psycopg2-binary==2.9.9",
+    "pytest>=8.4.2",
+    "pytest-django>=4.11.1",
     "python-dotenv==1.0.1",
     "pyyaml==6.0.1",
     "pyzk==0.9",

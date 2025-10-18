@@ -128,9 +128,7 @@
                         id="userMenuDropdownButton"
                         aria-expanded="false"
                         data-dropdown-toggle="userMenuDropdown">
-                    <img class="w-8 h-8 rounded-full"
-                         src="{% if request.user.userdetails.profile_picture %}{{ request.user.userdetails.profile_picture.url }}{% else %}{% static "assets/imgs/user-profile-icon.jpg" %}{% endif %}"
-                         alt="User Profile Pic" />
+                    <img class="w-8 h-8 rounded-full" src="{% if request.user.userdetails.profile_picture %}{{ request.user.userdetails.profile_picture.url }}{% else %}{% static "assets/imgs/user-profile-icon.jpg" %}{% endif %}" alt="User Profile Pic" />
                 </button>
                 <!-- Dropdown menu -->
                 <div class="hidden z-50 my-4 w-56 text-base list-none bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600"

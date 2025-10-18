@@ -33,9 +33,9 @@ def user_login(request):
 
     context = {}
     if request.method == "POST":
-        email = request.POST["email"]
+        username = request.POST["username"]
         password = request.POST["password"]
-        user = authenticate(request, username=email, password=password)
+        user = authenticate(request, username=username, password=password)
         response = HttpResponse()
         if user is not None:
             login(request, user)
@@ -43,8 +43,8 @@ def user_login(request):
             return response
         else:
             if not password:
-                if not check_user_has_password(email=email):
-                    context.update({"user_email": email})
+                if not check_user_has_password(username=username):
+                    context.update({"user_username": username})
                     response.content = render_block_to_string(
                         "core/components/set_password.html",
                         "set_password_form",
@@ -86,8 +86,8 @@ def set_new_user_password(request):
         response = reswap(response, "outerHTML")
         return response
 
-    user_email = request.POST["email"]
-    user = User.objects.get(email=user_email)
+    username = request.POST["username"]
+    user = User.objects.get(username=username)
     user.set_password(password)
     user.save()
 

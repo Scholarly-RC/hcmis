@@ -2,10 +2,18 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import (TokenObtainPairView,
+                                            TokenRefreshView)
 
 from core import views as core_views
+from core import viewsets
 
 app_name = "core"
+
+router = DefaultRouter()
+router.register(r"users", viewsets.UserViewSet)
+router.register(r"departments", viewsets.DepartmentViewSet)
 
 urlpatterns = [
     path("", core_views.user_login, name="main"),
@@ -50,4 +58,8 @@ urlpatterns = [
         name="bulk_add_new_users",
     ),
     path("user-management", core_views.user_management, name="user_management"),
+    # API #
+    path("api/", include(router.urls)),
+    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
