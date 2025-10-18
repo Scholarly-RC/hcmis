@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "@/lib/toast";
 
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
   const router = useRouter();
   const { data: session, status } = useSession();
 
@@ -29,7 +29,6 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     setIsLoading(true);
 
     const result = await signIn("credentials", {
@@ -41,8 +40,9 @@ export default function Login() {
     setIsLoading(false);
 
     if (result?.error) {
-      setError("Username or password is incorrect. Please try again.");
+      toast.error("Username or password is incorrect. Please try again.");
     } else {
+      toast.success("Login successful!");
       const session = await getSession();
       if (session?.user?.role === "HR") {
         router.push("/");
@@ -104,9 +104,6 @@ export default function Login() {
                 </Button>
               </div>
             </div>
-            {error && (
-              <div className="text-sm font-bold text-red-500">{error}</div>
-            )}
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? (
                 <>

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "@/lib/toast";
 
 interface User {
   id: number;
@@ -119,10 +120,15 @@ function ActionsCell({ user }: { user: User }) {
         },
       );
       if (res.ok) {
+        toast.success(
+          `User ${user.is_active ? "disabled" : "enabled"} successfully`,
+        );
         window.location.reload(); // Simple reload for now
+      } else {
+        toast.error("Failed to update user status");
       }
     } catch (_error) {
-      // Error handled silently
+      toast.error("An error occurred while updating user status");
     } finally {
       setLoading(false);
     }
@@ -224,12 +230,15 @@ export default function UserManagement() {
         },
       );
       if (res.ok) {
+        toast.success("User added successfully");
         setAddDialogOpen(false);
         reset();
         fetchUsers();
+      } else {
+        toast.error("Failed to add user");
       }
     } catch (_error) {
-      // Error handled silently
+      toast.error("An error occurred while adding user");
     } finally {
       setSubmitting(false);
     }
@@ -251,12 +260,15 @@ export default function UserManagement() {
         },
       );
       if (res.ok) {
+        toast.success("Users imported successfully");
         setImportDialogOpen(false);
         setImportFile(null);
         fetchUsers();
+      } else {
+        toast.error("Failed to import users");
       }
     } catch (_error) {
-      // Error handled silently
+      toast.error("An error occurred while importing users");
     }
   };
 

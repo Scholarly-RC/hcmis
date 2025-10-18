@@ -20,6 +20,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -43,8 +44,14 @@ import {
 export function Navbar() {
   const { data: session } = useSession();
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
 
   const isHR = session?.user?.role === "HR";
+
+  const handleSignOut = async () => {
+    const data = await signOut({ redirect: false, callbackUrl: "/login" });
+    router.push(data.url);
+  };
 
   return (
     <header className="fixed z-30 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 py-3 px-4">
@@ -321,7 +328,7 @@ export function Navbar() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => signOut()}
+                onClick={handleSignOut}
                 className="cursor-pointer"
               >
                 <LogOut className="mr-2 h-4 w-4" />
