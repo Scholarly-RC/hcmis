@@ -13,6 +13,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import Loading from "@/components/Loading";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,7 +34,7 @@ interface User {
   first_name: string;
   last_name: string;
   email: string;
-  department: { name: string } | null;
+  department: { name: string | null } | null;
   user_role: string;
   is_active: boolean;
   last_login: string | null;
@@ -58,53 +60,16 @@ type FormData = z.infer<typeof userSchema>;
 
 const columnHelper = createColumnHelper<User>();
 
-const columns = [
-  columnHelper.accessor((row) => `${row.first_name} ${row.last_name}`, {
-    id: "name",
-    header: "Name",
-    cell: (info) => (
-      <div>
-        <div className="font-semibold">{info.getValue()}</div>
-        <div className="text-sm text-gray-500">{info.row.original.email}</div>
-      </div>
-    ),
-  }),
-  columnHelper.accessor("department.name", {
-    header: "Department",
-    cell: (info) => info.getValue() || "N/A",
-  }),
-  columnHelper.accessor("user_role", {
-    header: "Position",
-    cell: (info) => info.getValue() || "Employee",
-  }),
-  columnHelper.accessor("last_login", {
-    header: "Last Login",
-    cell: (info) =>
-      info.getValue()
-        ? new Date(info.getValue() as string).toLocaleDateString()
-        : "Never",
-  }),
-  columnHelper.accessor("is_active", {
-    header: "Status",
-    cell: (info) => (
-      <div className="flex items-center">
-        <div
-          className={`w-2.5 h-2.5 rounded-full mr-2 ${info.getValue() ? "bg-green-400" : "bg-red-500"}`}
-        ></div>
-        {info.getValue() ? "Active" : "Inactive"}
-      </div>
-    ),
-  }),
-  columnHelper.display({
-    id: "actions",
-    header: "Actions",
-    cell: (info) => <ActionsCell user={info.row.original} />,
-  }),
-];
-
-function ActionsCell({ user }: { user: User }) {
+function ActionsCell({
+  user,
+  setUsers,
+}: {
+  user: User;
+  setUsers: React.Dispatch<React.SetStateAction<User[]>>;
+}) {
   const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
   const toggleStatus = async () => {
     if (!session?.accessToken) return;
@@ -123,7 +88,11 @@ function ActionsCell({ user }: { user: User }) {
         toast.success(
           `User ${user.is_active ? "disabled" : "enabled"} successfully`,
         );
-        window.location.reload(); // Simple reload for now
+        setUsers((prevUsers) =>
+          prevUsers.map((u) =>
+            u.id === user.id ? { ...u, is_active: !u.is_active } : u,
+          ),
+        );
       } else {
         toast.error("Failed to update user status");
       }
@@ -135,26 +104,35 @@ function ActionsCell({ user }: { user: User }) {
   };
 
   return (
-    <div className="flex space-x-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() =>
-          window.open(`/user-management/modify/${user.id}`, "_blank")
-        }
-      >
-        Modify
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={toggleStatus}
-        disabled={loading}
-        className="bg-orange-600 hover:bg-orange-700 text-white"
-      >
-        {user.is_active ? "Disable" : "Enable"}
-      </Button>
-    </div>
+    <>
+      <div className="flex space-x-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            window.open(`/user-management/modify/${user.id}`, "_blank")
+          }
+        >
+          Modify
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setConfirmDialogOpen(true)}
+          disabled={loading}
+          className="bg-orange-600 hover:bg-orange-700 text-white"
+        >
+          {user.is_active ? "Disable" : "Enable"}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={confirmDialogOpen}
+        onOpenChange={setConfirmDialogOpen}
+        title="Confirm Action"
+        message={`Are you sure you want to ${user.is_active ? "disable" : "enable"} this user?`}
+        onConfirm={toggleStatus}
+      />
+    </>
   );
 }
 
@@ -177,6 +155,52 @@ export default function UserManagement() {
     resolver: zodResolver(userSchema),
     mode: "onChange",
   });
+
+  const columns = [
+    columnHelper.accessor((row) => `${row.first_name} ${row.last_name}`, {
+      id: "name",
+      header: "Name",
+      cell: (info) => (
+        <div>
+          <div className="font-semibold">{info.getValue()}</div>
+          <div className="text-sm text-gray-500">{info.row.original.email}</div>
+        </div>
+      ),
+    }),
+    columnHelper.accessor((row) => row.department?.name, {
+      header: "Department",
+      cell: (info) => info.getValue() || "N/A",
+    }),
+    columnHelper.accessor("user_role", {
+      header: "Position",
+      cell: (info) => info.getValue() || "Employee",
+    }),
+    columnHelper.accessor("last_login", {
+      header: "Last Login",
+      cell: (info) =>
+        info.getValue()
+          ? new Date(info.getValue() as string).toLocaleDateString()
+          : "Never",
+    }),
+    columnHelper.accessor("is_active", {
+      header: "Status",
+      cell: (info) => (
+        <div className="flex items-center">
+          <div
+            className={`w-2.5 h-2.5 rounded-full mr-2 ${info.getValue() ? "bg-green-400" : "bg-red-500"}`}
+          ></div>
+          {info.getValue() ? "Active" : "Inactive"}
+        </div>
+      ),
+    }),
+    columnHelper.display({
+      id: "actions",
+      header: "Actions",
+      cell: (info) => (
+        <ActionsCell user={info.row.original} setUsers={setUsers} />
+      ),
+    }),
+  ];
 
   const fetchUsers = useCallback(async () => {
     if (!session?.accessToken) return;
@@ -292,7 +316,7 @@ export default function UserManagement() {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  if (status === "loading") return <div>Loading...</div>;
+  if (status === "loading") return <Loading />;
 
   return (
     <div className="flex flex-col items-center px-4 2xl:px-0 pt-6 xl:gap-4 dark:bg-gray-900 relative">
