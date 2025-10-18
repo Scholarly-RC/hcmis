@@ -69,7 +69,7 @@ const handler = NextAuth({
               refreshToken: data.refresh,
             };
           }
-        } catch (error) {
+        } catch (_error) {
           // Authentication failed
         }
 
