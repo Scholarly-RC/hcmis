@@ -104,6 +104,17 @@ export function Navbar() {
                             </NavigationMenuLink>
                             <NavigationMenuLink asChild>
                               <Link
+                                href="/department-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Folder className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Department Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
                                 href="/shift-management"
                                 className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
                               >

@@ -15,6 +15,7 @@ import { type SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import Loading from "@/components/Loading";
+import ModifyUserDialog from "@/components/ModifyUserDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -63,9 +64,13 @@ const columnHelper = createColumnHelper<User>();
 function ActionsCell({
   user,
   setUsers,
+  setSelectedUserId,
+  setModifyDialogOpen,
 }: {
   user: User;
   setUsers: React.Dispatch<React.SetStateAction<User[]>>;
+  setSelectedUserId: React.Dispatch<React.SetStateAction<number | null>>;
+  setModifyDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
@@ -109,9 +114,10 @@ function ActionsCell({
         <Button
           variant="outline"
           size="sm"
-          onClick={() =>
-            window.open(`/user-management/modify/${user.id}`, "_blank")
-          }
+          onClick={() => {
+            setSelectedUserId(user.id);
+            setModifyDialogOpen(true);
+          }}
         >
           Modify
         </Button>
@@ -146,6 +152,8 @@ export default function UserManagement() {
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [modifyDialogOpen, setModifyDialogOpen] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const {
     register,
     handleSubmit,
@@ -197,7 +205,12 @@ export default function UserManagement() {
       id: "actions",
       header: "Actions",
       cell: (info) => (
-        <ActionsCell user={info.row.original} setUsers={setUsers} />
+        <ActionsCell
+          user={info.row.original}
+          setUsers={setUsers}
+          setSelectedUserId={setSelectedUserId}
+          setModifyDialogOpen={setModifyDialogOpen}
+        />
       ),
     }),
   ];
@@ -320,6 +333,12 @@ export default function UserManagement() {
 
   return (
     <div className="flex flex-col items-center px-4 2xl:px-0 pt-6 xl:gap-4 dark:bg-gray-900 relative">
+      <ModifyUserDialog
+        open={modifyDialogOpen}
+        onOpenChange={setModifyDialogOpen}
+        userId={selectedUserId}
+        onSuccess={fetchUsers}
+      />
       <div className="w-full px-2 lg:px-10">
         <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white py-3 mt-10">
           User Management
