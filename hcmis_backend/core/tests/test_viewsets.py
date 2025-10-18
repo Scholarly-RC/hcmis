@@ -18,6 +18,14 @@ class UserViewSetTest(APITestCase):
             last_name="Doe",
             employee_number="EMP001",
         )
+        # Create another user for testing
+        self.other_user = User.objects.create_user(
+            username="otheruser",
+            email="other@example.com",
+            first_name="Jane",
+            last_name="Smith",
+            employee_number="EMP002",
+        )
         # Add necessary permissions for User model
         add_user_perm = Permission.objects.get(codename="add_user")
         change_user_perm = Permission.objects.get(codename="change_user")
@@ -36,10 +44,10 @@ class UserViewSetTest(APITestCase):
 
     def test_retrieve_user(self):
         """Test retrieving a specific user"""
-        url = reverse("core:user-detail", kwargs={"pk": self.user.pk})
+        url = reverse("core:user-detail", kwargs={"pk": self.other_user.pk})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["username"], "testuser")
+        self.assertEqual(response.data["username"], "otheruser")
 
     def test_create_user(self):
         """Test creating a new user"""
@@ -53,16 +61,40 @@ class UserViewSetTest(APITestCase):
         }
         response = self.client.post(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(User.objects.count(), 2)
+        self.assertEqual(User.objects.count(), 3)
 
     def test_update_user(self):
         """Test updating a user"""
-        url = reverse("core:user-detail", kwargs={"pk": self.user.pk})
-        data = {"first_name": "Johnny", "last_name": "Doe"}
+        url = reverse("core:user-detail", kwargs={"pk": self.other_user.pk})
+        data = {"first_name": "Johnny", "last_name": "Smith"}
         response = self.client.patch(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.user.refresh_from_db()
-        self.assertEqual(self.user.first_name, "Johnny")
+        self.other_user.refresh_from_db()
+        self.assertEqual(self.other_user.first_name, "Johnny")
+
+    def test_toggle_user_status(self):
+        """Test toggling user status"""
+        url = reverse("core:user-toggle-status", kwargs={"pk": self.other_user.pk})
+        response = self.client.patch(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.other_user.refresh_from_db()
+        self.assertFalse(self.other_user.is_active)
+
+    def test_bulk_import_users(self):
+        """Test bulk importing users"""
+        from io import BytesIO
+        from openpyxl import Workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.append(["Email", "Employee ID"])
+        ws.append(["bulk@example.com", "EMP003"])
+        bio = BytesIO()
+        wb.save(bio)
+        bio.seek(0)
+        url = reverse("core:user-bulk-import")
+        response = self.client.post(url, {"user_list": bio}, format="multipart")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("users successfully added", response.data["message"])
 
 
 class DepartmentViewSetTest(APITestCase):
