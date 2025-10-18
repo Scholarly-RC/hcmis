@@ -11,6 +11,7 @@
               rel="stylesheet" />
         <link href="{% static "assets/css/global.css" %}" rel="stylesheet" />
         <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
         <script>
             tailwind.config = {
                 content: [
@@ -114,7 +115,6 @@
     <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-gray-50 dark:bg-gray-800">
         {% block content %}{% endblock %}
-        <div id="chat_container"></div>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
         <script src="{% static 'assets/js/dark-mode.js' %}"></script>
         <script src="{% static 'assets/js/htmx.min.js' %}"></script>

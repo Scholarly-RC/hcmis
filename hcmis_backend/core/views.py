@@ -6,30 +6,20 @@ from django.db.utils import IntegrityError
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django_htmx.http import (
-    HttpResponseClientRedirect,
-    reswap,
-    retarget,
-    trigger_client_event,
-)
+from django_htmx.http import (HttpResponseClientRedirect, reswap, retarget,
+                              trigger_client_event)
 from openpyxl import load_workbook
 from render_block import render_block_to_string
 
-from core.models import BiometricDetail, Department, UserDetails
-from core.utils import (
-    check_if_biometric_uid_exists,
-    check_user_has_password,
-    generate_username_from_employee_id,
-    get_civil_status_list,
-    get_education_list,
-    get_education_list_with_degrees_earned,
-    get_or_create_intial_user_one_to_one_fields,
-    get_religion_list,
-    password_validation,
-    profile_picture_validation,
-    string_to_date,
-    update_user_and_user_details,
-)
+from core.models import Department, User
+from core.utils import (check_if_biometric_uid_exists, check_user_has_password,
+                        generate_username_from_employee_id,
+                        get_civil_status_list, get_education_list,
+                        get_education_list_with_degrees_earned,
+                        get_or_create_intial_user_one_to_one_fields,
+                        get_religion_list, password_validation,
+                        profile_picture_validation, string_to_date,
+                        update_user_and_user_details)
 
 
 @login_required(login_url="/login")
@@ -45,7 +35,6 @@ def user_login(request):
     if request.method == "POST":
         email = request.POST["email"]
         password = request.POST["password"]
-        # check_user_has_password(email=email)
         user = authenticate(request, username=email, password=password)
         response = HttpResponse()
         if user is not None:
@@ -202,10 +191,7 @@ def user_profile(request):
     }
     get_or_create_intial_user_one_to_one_fields(user)
 
-    if (
-        not request.htmx
-        and user.userdetails.education in get_education_list_with_degrees_earned()
-    ):
+    if not request.htmx and user.education in get_education_list_with_degrees_earned():
         context.update({"show_degrees_earned_section": True})
 
     if request.method == "POST":
@@ -223,7 +209,7 @@ def user_profile(request):
                 user_instance=user, querydict=data
             )
 
-            if user.userdetails.education in get_education_list_with_degrees_earned():
+            if user.education in get_education_list_with_degrees_earned():
                 context.update({"show_degrees_earned_section": True})
 
             context.update(
@@ -315,7 +301,7 @@ def upload_user_profile_picture(request):
 
         if error is None:
             user = request.user
-            user_details = request.user.userdetails
+            user_details = request.user
             user_details.profile_picture = profile_picture
             user_details.save()
             context.update(
