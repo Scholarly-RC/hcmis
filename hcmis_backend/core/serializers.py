@@ -20,15 +20,22 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    department = DepartmentSerializer(read_only=True)
+    department = serializers.PrimaryKeyRelatedField(queryset=Department.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = User
         fields = "__all__"
         extra_kwargs = {"password": {"write_only": True}, "username": {"required": False}}
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.department:
+            data['department'] = {'name': instance.department.name}
+        else:
+            data['department'] = None
+        return data
+
     def create(self, validated_data):
-        logger.debug(f"Creating user with validated_data: {validated_data}")
         try:
             # Generate username if not provided
             if 'username' not in validated_data:
@@ -49,7 +56,6 @@ class UserSerializer(serializers.ModelSerializer):
             if password:
                 user.set_password(password)
                 user.save()
-            logger.debug(f"User created successfully: {user.username}")
             return user
         except Exception as e:
             logger.error(f"Error creating user: {e}")

@@ -73,6 +73,16 @@ class UserViewSetTest(APITestCase):
         self.other_user.refresh_from_db()
         self.assertEqual(self.other_user.first_name, "Johnny")
 
+    def test_update_user_with_department(self):
+        """Test updating a user with department"""
+        url = reverse("core:user-detail", kwargs={"pk": self.other_user.pk})
+        data = {"first_name": "Updated", "department": self.department.pk}
+        response = self.client.patch(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.other_user.refresh_from_db()
+        self.assertEqual(self.other_user.first_name, "Updated")
+        self.assertEqual(self.other_user.department, self.department)
+
     def test_toggle_user_status(self):
         """Test toggling user status"""
         url = reverse("core:user-toggle-status", kwargs={"pk": self.other_user.pk})
@@ -140,7 +150,7 @@ class UserViewSetTest(APITestCase):
 class DepartmentViewSetTest(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(
-            username="admin", email="admin@example.com"
+            username="admin", email="admin@example.com", user_role=User.Role.HR
         )
         # Add necessary permissions for Department model
         add_dept_perm = Permission.objects.get(codename="add_department")

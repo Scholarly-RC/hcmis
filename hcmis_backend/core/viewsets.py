@@ -80,3 +80,6 @@ class UserViewSet(viewsets.ModelViewSet):
 class DepartmentViewSet(viewsets.ModelViewSet):
     queryset = Department.objects.all()
     serializer_class = DepartmentSerializer
+    filter_backends = [SearchFilter]
+    search_fields = ["name", "code"]
+    permission_classes = [IsHROrSuperuser]
