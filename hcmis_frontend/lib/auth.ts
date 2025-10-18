@@ -144,9 +144,9 @@ export const { auth, handlers } = NextAuth({
     },
   },
   events: {
-    async signOut(message: { token?: { refreshToken?: string } }) {
+    async signOut(message) {
       // Blacklist the refresh token on the backend
-      if (message.token?.refreshToken) {
+      if ("token" in message && message.token?.refreshToken) {
         try {
           await fetch(
             `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/token/blacklist/`,
