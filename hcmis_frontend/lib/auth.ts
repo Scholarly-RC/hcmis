@@ -108,8 +108,8 @@ export const { auth, handlers } = NextAuth({
         try {
           const payload = JSON.parse(atob(token.accessToken.split(".")[1]));
           const currentTime = Math.floor(Date.now() / 1000);
-          if (payload.exp < currentTime + 60) {
-            // Refresh if expires in less than 1 minute
+          if (payload.exp < currentTime + 300) {
+            // Refresh if expires in less than 5 minutes
             const res = await fetch(
               `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/token/refresh/`,
               {
@@ -128,9 +128,19 @@ export const { auth, handlers } = NextAuth({
               if (data.refresh) {
                 token.refreshToken = data.refresh;
               }
+            } else {
+              // Refresh failed, set error to trigger sign out
+              token.error = "RefreshAccessTokenError";
+              token.accessToken = undefined;
+              token.refreshToken = undefined;
             }
           }
-        } catch (_error) {}
+        } catch (_error) {
+          // Refresh failed, set error to trigger sign out
+          token.error = "RefreshAccessTokenError";
+          token.accessToken = undefined;
+          token.refreshToken = undefined;
+        }
       }
 
       return token;
@@ -140,6 +150,9 @@ export const { auth, handlers } = NextAuth({
       session.refreshToken = token.refreshToken;
       session.user.role = token.role as string | undefined;
       session.user.profilePicture = token.profilePicture as string | undefined;
+      if (token.error) {
+        session.error = token.error;
+      }
       return session;
     },
   },

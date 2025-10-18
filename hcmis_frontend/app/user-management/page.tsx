@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authenticatedFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 interface User {
@@ -80,13 +81,10 @@ function ActionsCell({
     if (!session?.accessToken) return;
     setLoading(true);
     try {
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${user.id}/toggle_status/`,
         {
           method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
         },
       );
       if (res.ok) {
@@ -147,7 +145,6 @@ export default function UserManagement() {
   const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [search, setSearch] = useState("");
-  const [_loading, setLoading] = useState(true);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -217,17 +214,11 @@ export default function UserManagement() {
 
   const fetchUsers = useCallback(async () => {
     if (!session?.accessToken) return;
-    setLoading(true);
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/?${params}`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        },
       );
       if (res.ok) {
         const data = await res.json();
@@ -235,8 +226,6 @@ export default function UserManagement() {
       }
     } catch (_error) {
       // Error handled silently
-    } finally {
-      setLoading(false);
     }
   }, [search, session]);
 
@@ -255,13 +244,12 @@ export default function UserManagement() {
     setSubmitting(true);
     try {
       const { password_confirm: _, ...payload } = data;
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${session.accessToken}`,
           },
           body: JSON.stringify(payload),
         },
@@ -286,13 +274,10 @@ export default function UserManagement() {
     const formData = new FormData();
     formData.append("user_list", importFile);
     try {
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/bulk_import/`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
           body: formData,
         },
       );

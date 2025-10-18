@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { authenticatedFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 interface Department {
@@ -145,13 +146,8 @@ export default function ModifyUserDialog({
     if (!session?.accessToken || !userId) return;
     setLoading(true);
     try {
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${userId}/`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        },
       );
       if (res.ok) {
         const data = await res.json();
@@ -186,13 +182,8 @@ export default function ModifyUserDialog({
   const fetchDepartments = useCallback(async () => {
     if (!session?.accessToken) return;
     try {
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        },
       );
       if (res.ok) {
         const data = await res.json();
@@ -226,13 +217,12 @@ export default function ModifyUserDialog({
         ...processedData,
         department: processedData.department || null,
       };
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${userId}/`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${session.accessToken}`,
           },
           body: JSON.stringify(payload),
         },

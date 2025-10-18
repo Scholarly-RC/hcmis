@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authenticatedFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import type { Department } from "@/lib/types";
 
@@ -60,13 +61,10 @@ function ActionsCell({
     if (!session?.accessToken) return;
     setLoading(true);
     try {
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/${department.id}/`,
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
         },
       );
       if (res.ok) {
@@ -120,7 +118,6 @@ export default function DepartmentManagement() {
   const router = useRouter();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [search, setSearch] = useState("");
-  const [_loading, setLoading] = useState(true);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [modifyDialogOpen, setModifyDialogOpen] = useState(false);
   const [selectedDepartment, setSelectedDepartment] =
@@ -177,17 +174,11 @@ export default function DepartmentManagement() {
 
   const fetchDepartments = useCallback(async () => {
     if (!session?.accessToken) return;
-    setLoading(true);
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
-      const res = await fetch(
+      const res = await authenticatedFetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/?${params}`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        },
       );
       if (res.ok) {
         const data = await res.json();
@@ -195,8 +186,6 @@ export default function DepartmentManagement() {
       }
     } catch (_error) {
       // Error handled silently
-    } finally {
-      setLoading(false);
     }
   }, [search, session]);
 
@@ -226,11 +215,10 @@ export default function DepartmentManagement() {
       const url = selectedDepartment
         ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/${selectedDepartment.id}/`
         : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/departments/`;
-      const res = await fetch(url, {
+      const res = await authenticatedFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${session.accessToken}`,
         },
         body: JSON.stringify(data),
       });
