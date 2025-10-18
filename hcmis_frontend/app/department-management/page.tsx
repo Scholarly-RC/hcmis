@@ -12,8 +12,8 @@ import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import Loading from "@/components/Loading";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import Loading from "@/components/shared/Loading";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

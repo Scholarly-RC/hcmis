@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect } from "react";
-import { Navbar } from "@/components/navbar";
+import { Navbar } from "@/components/shared/navbar";
 
 interface AppLayoutProps {
   children: React.ReactNode;

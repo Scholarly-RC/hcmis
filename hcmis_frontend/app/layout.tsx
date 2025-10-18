@@ -2,7 +2,7 @@
 
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AppLayout } from "@/components/AppLayout";
+import { AppLayout } from "@/components/shared/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
 

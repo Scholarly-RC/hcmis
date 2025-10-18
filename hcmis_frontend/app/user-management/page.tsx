@@ -13,9 +13,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import Loading from "@/components/Loading";
-import ModifyUserDialog from "@/components/ModifyUserDialog";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import Loading from "@/components/shared/Loading";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import ModifyUserDialog from "@/components/user/ModifyUserDialog";
 import { authenticatedFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
