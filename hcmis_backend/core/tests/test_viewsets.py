@@ -1,0 +1,112 @@
+import pytest
+from django.contrib.auth.models import Permission
+from django.test import TestCase
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from core.models import Department, User
+
+
+class UserViewSetTest(APITestCase):
+    def setUp(self):
+        self.department = Department.objects.create(name="IT Department", code="IT")
+        self.user = User.objects.create_user(
+            username="testuser",
+            email="test@example.com",
+            first_name="John",
+            last_name="Doe",
+            employee_number="EMP001",
+        )
+        # Add necessary permissions for User model
+        add_user_perm = Permission.objects.get(codename="add_user")
+        change_user_perm = Permission.objects.get(codename="change_user")
+        delete_user_perm = Permission.objects.get(codename="delete_user")
+        self.user.user_permissions.add(
+            add_user_perm, change_user_perm, delete_user_perm
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_list_users(self):
+        """Test listing users"""
+        url = reverse("core:user-list")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(len(response.data), 1)
+
+    def test_retrieve_user(self):
+        """Test retrieving a specific user"""
+        url = reverse("core:user-detail", kwargs={"pk": self.user.pk})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["username"], "testuser")
+
+    def test_create_user(self):
+        """Test creating a new user"""
+        url = reverse("core:user-list")
+        data = {
+            "username": "newuser",
+            "email": "new@example.com",
+            "first_name": "Jane",
+            "last_name": "Smith",
+            "password": "testpass123",
+        }
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(User.objects.count(), 2)
+
+    def test_update_user(self):
+        """Test updating a user"""
+        url = reverse("core:user-detail", kwargs={"pk": self.user.pk})
+        data = {"first_name": "Johnny", "last_name": "Doe"}
+        response = self.client.patch(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Johnny")
+
+
+class DepartmentViewSetTest(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="admin", email="admin@example.com"
+        )
+        # Add necessary permissions for Department model
+        add_dept_perm = Permission.objects.get(codename="add_department")
+        change_dept_perm = Permission.objects.get(codename="change_department")
+        delete_dept_perm = Permission.objects.get(codename="delete_department")
+        self.user.user_permissions.add(
+            add_dept_perm, change_dept_perm, delete_dept_perm
+        )
+        self.client.force_authenticate(user=self.user)
+        self.department = Department.objects.create(name="HR Department", code="HR")
+
+    def test_list_departments(self):
+        """Test listing departments"""
+        url = reverse("core:department-list")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(len(response.data), 1)
+
+    def test_retrieve_department(self):
+        """Test retrieving a specific department"""
+        url = reverse("core:department-detail", kwargs={"pk": self.department.pk})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["name"], "HR Department")
+
+    def test_create_department(self):
+        """Test creating a new department"""
+        url = reverse("core:department-list")
+        data = {"name": "Finance Department", "code": "FIN", "is_active": True}
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Department.objects.count(), 2)
+
+    def test_update_department(self):
+        """Test updating a department"""
+        url = reverse("core:department-detail", kwargs={"pk": self.department.pk})
+        data = {"name": "Human Resources Department"}
+        response = self.client.patch(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.department.refresh_from_db()
+        self.assertEqual(self.department.name, "Human Resources Department")
