@@ -2,8 +2,8 @@
 
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { getSession, signIn, useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,16 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+  const { data: session, status } = useSession();
+
+  useEffect(() => {
+    if (status === "loading") return; // Still loading
+
+    if (session?.user) {
+      const isHR = session.user.role === "HR";
+      router.push(isHR ? "/" : "/profile");
+    }
+  }, [session, status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +43,12 @@ export default function Login() {
     if (result?.error) {
       setError("Username or password is incorrect. Please try again.");
     } else {
-      router.push("/profile"); // or wherever after login
+      const session = await getSession();
+      if (session?.user?.role === "HR") {
+        router.push("/");
+      } else {
+        router.push("/profile");
+      }
     }
   };
 

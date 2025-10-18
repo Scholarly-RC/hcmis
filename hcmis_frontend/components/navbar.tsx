@@ -1,0 +1,166 @@
+"use client";
+
+import { Grid3X3, LogOut, Moon, Sun, User } from "lucide-react";
+import Link from "next/link";
+import { signOut, useSession } from "next-auth/react";
+import { useTheme } from "next-themes";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export function Navbar() {
+  const { data: session } = useSession();
+  const { theme, setTheme } = useTheme();
+
+  const isHR = session?.user?.role === "HR";
+
+  return (
+    <header className="fixed z-30 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 py-3 px-4">
+      <div className="flex justify-between items-center max-w-screen-2xl mx-auto">
+        <div className="flex justify-start items-center">
+          <Link href="#" className="flex mr-14">
+            <span className="self-center hidden sm:flex text-2xl font-semibold whitespace-nowrap dark:text-white">
+              HRIS
+            </span>
+          </Link>
+        </div>
+        <div className="flex justify-between items-center lg:order-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5"
+          >
+            <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+          </Button>
+          {/* Apps Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+              >
+                <Grid3X3 className="h-6 w-6" />
+                <span className="sr-only">Open apps menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end">
+              <DropdownMenuLabel>Account Modules</DropdownMenuLabel>
+              <div className="grid grid-cols-2 gap-4 p-4">
+                <Link
+                  href="/attendance"
+                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                >
+                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                  <div className="text-sm text-gray-900 dark:text-white">
+                    Attendance Management
+                  </div>
+                </Link>
+                <Link
+                  href="/performance"
+                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                >
+                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                  <div className="text-sm text-gray-900 dark:text-white">
+                    Performance Management
+                  </div>
+                </Link>
+                <Link
+                  href="/payroll"
+                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                >
+                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                  <div className="text-sm text-gray-900 dark:text-white">
+                    Payroll Management
+                  </div>
+                </Link>
+                <Link
+                  href="/leave"
+                  className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                >
+                  <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                  <div className="text-sm text-gray-900 dark:text-white">
+                    Leave Management
+                  </div>
+                </Link>
+              </div>
+              {isHR && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Admin Modules</DropdownMenuLabel>
+                  <div className="grid grid-cols-2 gap-4 p-4">
+                    <Link
+                      href="/user-management"
+                      className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                    >
+                      <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                      <div className="text-sm text-gray-900 dark:text-white">
+                        User Management
+                      </div>
+                    </Link>
+                  </div>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {/* User Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 flex-shrink-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+              >
+                <Avatar className="w-8 h-8">
+                  <AvatarImage
+                    src={
+                      session?.user?.profilePicture || "/user-profile-icon.jpg"
+                    }
+                    alt="User Profile"
+                  />
+                  <AvatarFallback>
+                    {session?.user?.name?.charAt(0) || "U"}
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end">
+              <div className="py-3 px-4">
+                <div className="text-sm font-semibold text-gray-900 dark:text-white">
+                  {session?.user?.name}
+                </div>
+                <div className="text-sm font-light text-gray-500 truncate dark:text-gray-400">
+                  {session?.user?.email}
+                </div>
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/profile" className="cursor-pointer">
+                  <User className="mr-2 h-4 w-4" />
+                  My Profile
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => signOut()}
+                className="cursor-pointer"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </header>
+  );
+}
