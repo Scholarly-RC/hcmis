@@ -1,6 +1,24 @@
 "use client";
 
-import { Grid3X3, LogOut, Moon, Sun, User } from "lucide-react";
+import {
+  BarChart3,
+  Calendar,
+  CalendarOff,
+  Clock,
+  DollarSign,
+  FileText,
+  Folder,
+  Grid3X3,
+  LogOut,
+  MessageSquare,
+  Moon,
+  Star,
+  Sun,
+  Timer,
+  TrendingUp,
+  User,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
@@ -60,70 +78,204 @@ export function Navbar() {
                 <NavigationMenuContent className="max-w-screen-sm">
                   <div className="w-56 md:w-64 lg:w-72">
                     <div className="p-4">
-                      <div className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                        Account Modules
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <NavigationMenuLink asChild>
-                          <Link
-                            href="/attendance"
-                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                          >
-                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                            <div className="text-sm text-gray-900 dark:text-white">
-                              Attendance Management
-                            </div>
-                          </Link>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink asChild>
-                          <Link
-                            href="/performance"
-                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                          >
-                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                            <div className="text-sm text-gray-900 dark:text-white">
-                              Performance Management
-                            </div>
-                          </Link>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink asChild>
-                          <Link
-                            href="/payroll"
-                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                          >
-                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                            <div className="text-sm text-gray-900 dark:text-white">
-                              Payroll Management
-                            </div>
-                          </Link>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink asChild>
-                          <Link
-                            href="/leave"
-                            className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
-                          >
-                            <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
-                            <div className="text-sm text-gray-900 dark:text-white">
-                              Leave Management
-                            </div>
-                          </Link>
-                        </NavigationMenuLink>
-                      </div>
-                      {isHR && (
+                      {isHR ? (
                         <>
-                          <div className="border-t border-gray-200 dark:border-gray-700 my-4"></div>
                           <div className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
                             Admin Modules
                           </div>
-                          <div className="grid grid-cols-1 gap-4">
+                          <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
                             <NavigationMenuLink asChild>
                               <Link
                                 href="/user-management"
                                 className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
                               >
-                                <User className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <Users className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
                                 <div className="text-sm text-gray-900 dark:text-white">
                                   User Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/shift-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Clock className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Shift Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/user-attendance-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Calendar className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  User Attendance Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/overtime-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Timer className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Overtime Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/user-evaluation-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Star className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  User Evaluation Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/peer-evaluation"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Users className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Peer Evaluation
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/poll-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <MessageSquare className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Poll and Post Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/shared-resources-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Folder className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Shared Resources Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/salary-and-rank-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <DollarSign className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Salary and Rank Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/payslip-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <FileText className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Payslip Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/leave-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <CalendarOff className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Leave Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/reports-and-analytics-management"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <BarChart3 className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Reports and Analytics Management
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                            Account Modules
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/attendance"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <Calendar className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Attendance
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/performance"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <TrendingUp className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Performance and Learning
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/payroll"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <DollarSign className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Payroll
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/leave"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <CalendarOff className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Leave
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href="/reports-and-analytics"
+                                className="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group"
+                              >
+                                <BarChart3 className="mx-auto mb-1 h-7 w-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400" />
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  Reports and Analytics
                                 </div>
                               </Link>
                             </NavigationMenuLink>
