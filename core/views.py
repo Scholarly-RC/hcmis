@@ -12,37 +12,56 @@ from django.http import HttpResponse
 from django.http.request import QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django_htmx.http import (HttpResponseClientRedirect, reswap, retarget,
-                              trigger_client_event)
+from django_htmx.http import (
+    HttpResponseClientRedirect,
+    reswap,
+    retarget,
+    trigger_client_event,
+)
 from openpyxl import load_workbook
 from render_block import render_block_to_string
 
-from attendance.utils.date_utils import (get_current_local_date,
-                                         get_date_object_from_date_str)
-from core.actions import (process_add_app_log_entry, process_add_department,
-                          process_add_personal_file,
-                          process_change_profile_picture,
-                          process_delete_department,
-                          process_delete_personal_file,
-                          process_edit_department,
-                          process_get_or_create_intial_user_one_to_one_fields,
-                          process_update_user_and_user_details)
+from attendance.utils.date_utils import (
+    get_current_local_date,
+    get_date_object_from_date_str,
+)
+from core.actions import (
+    process_add_app_log_entry,
+    process_add_department,
+    process_add_personal_file,
+    process_change_profile_picture,
+    process_delete_department,
+    process_delete_personal_file,
+    process_edit_department,
+    process_get_or_create_intial_user_one_to_one_fields,
+    process_update_user_and_user_details,
+)
 from core.decorators import hr_required
 from core.models import Department, Notification, PersonalFile
-from core.notification import (mark_notification_read,
-                               user_has_unread_notification)
-from core.utils import (check_if_biometric_uid_exists, check_user_has_password,
-                        generate_username_from_employee_id, get_app_logs,
-                        get_civil_status_list, get_education_list,
-                        get_education_list_with_degrees_earned,
-                        get_gender_list, get_personal_file_categories,
-                        get_religion_list, get_role_list,
-                        get_user_personal_files, get_user_with_logs,
-                        get_users_sorted_by_department,
-                        profile_picture_validation)
-from core.validations import (department_validation,
-                              edit_department_validation, password_validation,
-                              personal_file_validation)
+from core.notification import mark_notification_read, user_has_unread_notification
+from core.utils import (
+    check_if_biometric_uid_exists,
+    check_user_has_password,
+    generate_username_from_employee_id,
+    get_app_logs,
+    get_civil_status_list,
+    get_education_list,
+    get_education_list_with_degrees_earned,
+    get_gender_list,
+    get_personal_file_categories,
+    get_religion_list,
+    get_role_list,
+    get_user_personal_files,
+    get_user_with_logs,
+    get_users_sorted_by_department,
+    profile_picture_validation,
+)
+from core.validations import (
+    department_validation,
+    edit_department_validation,
+    password_validation,
+    personal_file_validation,
+)
 from hris.exceptions import PersonalFilesBlockNotFound
 from payroll.utils import get_department_list, get_rank_choices
 

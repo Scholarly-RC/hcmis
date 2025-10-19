@@ -14,18 +14,27 @@ from core.actions import process_add_app_log_entry
 from core.decorators import hr_required
 from core.notification import create_notification
 from core.utils import get_users_sorted_by_department
-from leave.actions import (process_add_user_used_leave_credits,
-                           process_create_leave_request,
-                           process_delete_submit_leave_request,
-                           process_reset_user_leave_credits,
-                           process_set_department_approver,
-                           process_set_user_leave_credit,
-                           process_submit_leave_request_response)
+from leave.actions import (
+    process_add_user_used_leave_credits,
+    process_create_leave_request,
+    process_delete_submit_leave_request,
+    process_reset_user_leave_credits,
+    process_set_department_approver,
+    process_set_user_leave_credit,
+    process_submit_leave_request_response,
+)
 from leave.enums import LeaveRequestAction
 from leave.models import Leave
-from leave.utils import (get_approvers_per_department, get_department_heads,
-                         get_directors, get_leave_to_review, get_leave_types,
-                         get_leave_year_list, get_presidents, get_user_leave)
+from leave.utils import (
+    get_approvers_per_department,
+    get_department_heads,
+    get_directors,
+    get_leave_to_review,
+    get_leave_types,
+    get_leave_year_list,
+    get_presidents,
+    get_user_leave,
+)
 from payroll.utils import get_department_list
 from performance.utils import get_user_with_hr_role
 

@@ -9,13 +9,16 @@ from django.utils.translation import gettext_lazy as _
 from attendance.enums import Months
 from core.models import Department
 from payroll.deductions import PagIbig, Philhealth, Sss, Tax
-from payroll.utils import (calculate_basic_salary_for_grade,
-                           calculate_basic_salary_steps,
-                           get_deduction_configuration_object, get_mp2_object,
-                           get_payslip_fixed_compensations,
-                           get_payslip_variable_compensations,
-                           get_payslip_variable_deductions,
-                           get_salary_from_rank)
+from payroll.utils import (
+    calculate_basic_salary_for_grade,
+    calculate_basic_salary_steps,
+    get_deduction_configuration_object,
+    get_mp2_object,
+    get_payslip_fixed_compensations,
+    get_payslip_variable_compensations,
+    get_payslip_variable_deductions,
+    get_salary_from_rank,
+)
 
 
 # Create your models here.

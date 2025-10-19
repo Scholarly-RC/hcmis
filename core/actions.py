@@ -3,8 +3,11 @@ import logging
 from django.apps import apps
 from django.db import transaction
 
-from core.utils import (generate_username_from_employee_id,
-                        get_dict_for_user_and_user_details, string_to_date)
+from core.utils import (
+    generate_username_from_employee_id,
+    get_dict_for_user_and_user_details,
+    string_to_date,
+)
 from performance.utils import extract_filename_and_extension
 
 logger = logging.getLogger(__name__)

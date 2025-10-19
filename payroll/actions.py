@@ -6,9 +6,12 @@ from django.apps import apps
 from django.db import transaction
 from django.utils.timezone import make_aware
 
-from payroll.utils import (get_deduction_configuration_object,
-                           get_deduction_configuration_with_submitted_changes,
-                           get_minimum_wage_object, get_mp2_object)
+from payroll.utils import (
+    get_deduction_configuration_object,
+    get_deduction_configuration_with_submitted_changes,
+    get_minimum_wage_object,
+    get_mp2_object,
+)
 
 logger = logging.getLogger(__name__)
 

@@ -5,8 +5,11 @@ from django.contrib.auth.models import User
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from core.utils import (date_to_string, get_personal_files_directory_path,
-                        get_user_profile_picture_directory_path)
+from core.utils import (
+    date_to_string,
+    get_personal_files_directory_path,
+    get_user_profile_picture_directory_path,
+)
 from performance.utils import extract_filename_and_extension
 
 

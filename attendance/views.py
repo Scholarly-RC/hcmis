@@ -17,55 +17,87 @@ from django_q.tasks import async_task
 from render_block import render_block_to_string
 
 from attendance.actions import (
-    manually_set_user_clocked_time, process_add_holiday,
+    manually_set_user_clocked_time,
+    process_add_holiday,
     process_adding_shift_swap_request,
     process_apply_department_fixed_or_dynamic_shift,
-    process_approving_swap_request, process_bulk_daily_shift_schedule,
-    process_create_new_shift, process_create_overtime_request,
-    process_daily_shift_schedule, process_delete_holiday,
-    process_delete_user_clocked_time, process_deleting_overtime_request,
-    process_modify_department_shift, process_rejecting_swap_request,
-    process_removing_shift, process_respond_to_overtime_request,
-    process_update_clocked_time)
-from attendance.models import (AttendanceRecord, DailyShiftRecord, Holiday,
-                               OverTime, Shift, ShiftSwap)
+    process_approving_swap_request,
+    process_bulk_daily_shift_schedule,
+    process_create_new_shift,
+    process_create_overtime_request,
+    process_daily_shift_schedule,
+    process_delete_holiday,
+    process_delete_user_clocked_time,
+    process_deleting_overtime_request,
+    process_modify_department_shift,
+    process_rejecting_swap_request,
+    process_removing_shift,
+    process_respond_to_overtime_request,
+    process_update_clocked_time,
+)
+from attendance.models import (
+    AttendanceRecord,
+    DailyShiftRecord,
+    Holiday,
+    OverTime,
+    Shift,
+    ShiftSwap,
+)
 from attendance.utils.assign_shift_utils import get_employee_assignments
 from attendance.utils.attendance_utils import (
     get_employees_list_per_department,
-    get_employees_with_same_day_different_shit, get_user_clocked_time,
-    get_user_daily_shift_record_shifts)
-from attendance.utils.date_utils import (get_current_local_date,
-                                         get_date_object,
-                                         get_date_object_from_date_str,
-                                         get_day_name_from_date,
-                                         get_list_of_months,
-                                         get_number_of_days_in_a_month,
-                                         get_readable_date)
+    get_employees_with_same_day_different_shit,
+    get_user_clocked_time,
+    get_user_daily_shift_record_shifts,
+)
+from attendance.utils.date_utils import (
+    get_current_local_date,
+    get_date_object,
+    get_date_object_from_date_str,
+    get_day_name_from_date,
+    get_list_of_months,
+    get_number_of_days_in_a_month,
+    get_readable_date,
+)
 from attendance.utils.holiday_utils import (
     get_holiday_for_specific_date_range,
-    get_holiday_for_specific_month_and_year, get_holidays,
-    get_holidays_year_list)
+    get_holiday_for_specific_month_and_year,
+    get_holidays,
+    get_holidays_year_list,
+)
 from attendance.utils.overtime_utils import (
     check_user_has_approved_overtime_on_specific_date_range,
-    get_all_overtime_request, get_overtime_request_approvers,
-    get_overtime_request_status_list, get_overtime_requests_year_list,
-    get_user_overtime_approver, get_user_overtime_requests,
-    get_user_overtime_requests_to_approve)
+    get_all_overtime_request,
+    get_overtime_request_approvers,
+    get_overtime_request_status_list,
+    get_overtime_requests_year_list,
+    get_user_overtime_approver,
+    get_user_overtime_requests,
+    get_user_overtime_requests_to_approve,
+)
 from attendance.utils.shift_utils import get_all_shifts
-from attendance.utils.swap_utils import (get_pending_swap_requests,
-                                         get_user_shift_swap_request,
-                                         get_users_involved_with_swap_requests,
-                                         get_years_for_existing_swap_requests)
-from attendance.validations import (add_holiday_validation,
-                                    add_new_clocked_time_validation,
-                                    create_new_shift_validation,
-                                    request_swap_validation)
+from attendance.utils.swap_utils import (
+    get_pending_swap_requests,
+    get_user_shift_swap_request,
+    get_users_involved_with_swap_requests,
+    get_years_for_existing_swap_requests,
+)
+from attendance.validations import (
+    add_holiday_validation,
+    add_new_clocked_time_validation,
+    create_new_shift_validation,
+    request_swap_validation,
+)
 from core.actions import process_add_app_log_entry
 from core.decorators import hr_or_dept_head_required, hr_required
 from core.models import BiometricDetail, Department, UserDetails
 from core.notification import create_notification
-from leave.utils import (check_user_has_approved_leave_on_specific_date_range,
-                         get_department_heads, get_directors, get_presidents)
+from leave.utils import (
+    check_user_has_approved_leave_on_specific_date_range,
+    get_department_heads,
+    get_directors,
+    get_presidents,
+)
 from payroll.utils import get_department_list
 
 

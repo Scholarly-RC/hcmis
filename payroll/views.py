@@ -18,39 +18,55 @@ from core.notification import create_notification
 from core.utils import get_users_sorted_by_department
 from payroll.actions import (
     process_add_or_create_fixed_compensation,
-    process_add_thirteenth_month_pay_variable_deduction, process_adding_job,
+    process_add_thirteenth_month_pay_variable_deduction,
+    process_adding_job,
     process_adding_variable_payslip_compensation,
     process_adding_variable_payslip_deduction,
-    process_creating_thirteenth_month_pay, process_delete_thirteenth_month_pay,
-    process_deleting_job, process_get_or_create_user_payslip,
+    process_creating_thirteenth_month_pay,
+    process_delete_thirteenth_month_pay,
+    process_deleting_job,
+    process_get_or_create_user_payslip,
     process_modifying_fixed_compensation,
-    process_modifying_fixed_compensation_users, process_modifying_job,
+    process_modifying_fixed_compensation_users,
+    process_modifying_job,
     process_remove_thirteenth_month_pay_variable_deduction,
     process_removing_fixed_compensation,
     process_removing_variable_payslip_compensation,
     process_removing_variable_payslip_deduction,
-    process_setting_deduction_config, process_setting_minimum_wage_amount,
-    process_setting_mp2_amount, process_toggle_payslip_release_status,
+    process_setting_deduction_config,
+    process_setting_minimum_wage_amount,
+    process_setting_mp2_amount,
+    process_toggle_payslip_release_status,
     process_toggle_user_mp2_status,
     process_toggling_thirteenth_month_pay_release,
-    process_updating_thirteenth_month_pay)
+    process_updating_thirteenth_month_pay,
+)
 from payroll.models import Job, Payslip, ThirteenthMonthPay
-from payroll.utils import (get_13th_month_pay_year_list,
-                           get_compensation_year_list,
-                           get_current_month_and_year,
-                           get_deduction_configuration_object,
-                           get_department_list, get_existing_compensation,
-                           get_fix_compensation_and_users, get_job_list,
-                           get_minimum_wage_object, get_mp2_object,
-                           get_payslip_year_list, get_user_13th_month_pay_list,
-                           get_user_payslips, get_users_with_payslip_data,
-                           get_variable_deduction_choices)
+from payroll.utils import (
+    get_13th_month_pay_year_list,
+    get_compensation_year_list,
+    get_current_month_and_year,
+    get_deduction_configuration_object,
+    get_department_list,
+    get_existing_compensation,
+    get_fix_compensation_and_users,
+    get_job_list,
+    get_minimum_wage_object,
+    get_mp2_object,
+    get_payslip_year_list,
+    get_user_13th_month_pay_list,
+    get_user_payslips,
+    get_users_with_payslip_data,
+    get_variable_deduction_choices,
+)
 from payroll.validations import (
-    creating_thirteenth_month_pay_validation, minimum_wage_update_validation,
+    creating_thirteenth_month_pay_validation,
+    minimum_wage_update_validation,
     payslip_data_validation,
     thirteenth_month_pay_variable_deduction_validation,
     variable_payslip_compensation_validation,
-    variable_payslip_deduction_validation)
+    variable_payslip_deduction_validation,
+)
 from performance.utils import get_user_with_hr_role
 
 

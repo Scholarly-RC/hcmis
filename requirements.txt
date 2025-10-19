@@ -8,13 +8,17 @@ cryptography==44.0.2
 cssbeautifier==1.15.4
 dj-database-url==2.3.0
 Django==5.1.7
+django-cors-headers==4.6.0
 django-extensions==3.2.3
+django-filter==24.3
 django-htmx==1.23.0
 django-picklefield==3.3
 django-prose==2.1.0
 django-q2==1.7.6
 django-render-block==0.10
 django-tailwind==3.8.0
+djangorestframework==3.15.2
+djangorestframework-simplejwt==5.3.0
 djlint==1.36.4
 EditorConfig==0.17.0
 et_xmlfile==2.0.0

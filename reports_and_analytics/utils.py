@@ -6,16 +6,24 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 
 from attendance.enums import Months
-from attendance.utils.date_utils import (get_date_object_from_date_str,
-                                         get_readable_date_from_date_object)
+from attendance.utils.date_utils import (
+    get_date_object_from_date_str,
+    get_readable_date_from_date_object,
+)
 from leave.utils import get_users_with_leave
 from payroll.utils import get_payslip_year_list, get_users_with_payslip
-from performance.utils import (get_finalized_user_evaluation_year_list,
-                               get_user_evaluation_users)
-from reports_and_analytics.enums import (AttendanceReports, LeaveReports,
-                                         Modules, PayrollReports,
-                                         PerformanceAndLearningReports,
-                                         UsersReports)
+from performance.utils import (
+    get_finalized_user_evaluation_year_list,
+    get_user_evaluation_users,
+)
+from reports_and_analytics.enums import (
+    AttendanceReports,
+    LeaveReports,
+    Modules,
+    PayrollReports,
+    PerformanceAndLearningReports,
+    UsersReports,
+)
 
 
 def get_list_of_modules(for_hr: bool = False):

@@ -1,7 +1,13 @@
 from django.contrib import admin
 
-from core.models import (AppLog, BiometricDetail, Department, Notification,
-                         PersonalFile, UserDetails)
+from core.models import (
+    AppLog,
+    BiometricDetail,
+    Department,
+    Notification,
+    PersonalFile,
+    UserDetails,
+)
 
 admin.site.register(AppLog)
 admin.site.register(BiometricDetail)

@@ -1,10 +1,17 @@
 from django.contrib import admin
 
-from payroll.models import (FixedCompensation, Job,
-                            MandatoryDeductionConfiguration, MinimumWage, Mp2,
-                            Payslip, ThirteenthMonthPay,
-                            ThirteenthMonthPayVariableDeduction,
-                            VariableCompensation, VariableDeduction)
+from payroll.models import (
+    FixedCompensation,
+    Job,
+    MandatoryDeductionConfiguration,
+    MinimumWage,
+    Mp2,
+    Payslip,
+    ThirteenthMonthPay,
+    ThirteenthMonthPayVariableDeduction,
+    VariableCompensation,
+    VariableDeduction,
+)
 
 # Register your models here.
 admin.site.register(FixedCompensation)

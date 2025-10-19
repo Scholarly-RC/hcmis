@@ -8,12 +8,14 @@ from django.db import transaction
 from django.utils.timezone import make_aware
 
 from attendance.utils.assign_shift_utils import get_employee_assignments
-from attendance.utils.date_utils import (get_current_local_date,
-                                         get_date_object,
-                                         get_date_object_from_date_str,
-                                         get_day_name_from_date,
-                                         get_number_of_days_in_a_month,
-                                         get_time_object)
+from attendance.utils.date_utils import (
+    get_current_local_date,
+    get_date_object,
+    get_date_object_from_date_str,
+    get_day_name_from_date,
+    get_number_of_days_in_a_month,
+    get_time_object,
+)
 from hris.exceptions import InvalidApproverPermission, InvalidApproverResponse
 
 logger = logging.getLogger(__name__)
