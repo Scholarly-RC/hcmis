@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 export async function POST() {
-  const refresh = cookies().get("refresh_token")?.value;
+  const refresh = (await cookies()).get("refresh_token")?.value;
   if (!refresh) {
     return NextResponse.json(
       { detail: "Missing refresh token" },

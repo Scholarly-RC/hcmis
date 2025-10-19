@@ -2,12 +2,15 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from .models import Department, UserDetails, PersonalFile, Notification
+from attendance.serializers import ShiftSerializer
 
 User = get_user_model()
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
     users_count = serializers.SerializerMethodField()
+    shifts = ShiftSerializer(many=True, read_only=True)
+    has_fixed_schedule = serializers.SerializerMethodField()
 
     class Meta:
         model = Department
@@ -15,8 +18,11 @@ class DepartmentSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "code",
+            "workweek",
+            "shifts",
             "is_active",
             "users_count",
+            "has_fixed_schedule",
             "created",
             "updated",
         )
@@ -24,6 +30,10 @@ class DepartmentSerializer(serializers.ModelSerializer):
     def get_users_count(self, obj):
         """Count of users in this department"""
         return obj.users.count()
+    
+    def get_has_fixed_schedule(self, obj):
+        """Whether department has a fixed schedule"""
+        return obj.has_fixed_schedule()
 
 
 class UserDetailsSerializer(serializers.ModelSerializer):

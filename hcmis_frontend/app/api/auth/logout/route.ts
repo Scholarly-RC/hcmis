@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 export async function POST() {
-  const refresh = cookies().get("refresh_token")?.value;
+  const refresh = (await cookies()).get("refresh_token")?.value;
   const apiURL = process.env.DJANGO_API_URL!;
 
   // Try to blacklist the refresh token (best-effort)

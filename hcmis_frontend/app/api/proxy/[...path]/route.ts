@@ -9,7 +9,7 @@ async function forwardToDjango(req: Request, path: string[]) {
   const target = `${apiBase}/api/v1/${path.join("/")}${url.search}`;
   const method = req.method;
 
-  const access = cookies().get("access_token")?.value;
+   const access = (await cookies()).get("access_token")?.value;
   const headers = new Headers(req.headers);
   headers.set("host", new URL(apiBase).host); // avoid host mismatch
   if (access) headers.set("Authorization", `Bearer ${access}`);
@@ -33,33 +33,38 @@ async function forwardToDjango(req: Request, path: string[]) {
 
 export async function GET(
   req: Request,
-  { params }: { params: { path: string[] } },
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
-  return handle(req, params.path);
+  const { path } = await params;
+  return handle(req, path);
 }
 export async function POST(
   req: Request,
-  { params }: { params: { path: string[] } },
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
-  return handle(req, params.path);
+  const { path } = await params;
+  return handle(req, path);
 }
 export async function PUT(
   req: Request,
-  { params }: { params: { path: string[] } },
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
-  return handle(req, params.path);
+  const { path } = await params;
+  return handle(req, path);
 }
 export async function PATCH(
   req: Request,
-  { params }: { params: { path: string[] } },
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
-  return handle(req, params.path);
+  const { path } = await params;
+  return handle(req, path);
 }
 export async function DELETE(
   req: Request,
-  { params }: { params: { path: string[] } },
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
-  return handle(req, params.path);
+  const { path } = await params;
+  return handle(req, path);
 }
 
 async function handle(req: Request, path: string[]) {

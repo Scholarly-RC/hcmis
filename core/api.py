@@ -55,6 +55,26 @@ class DepartmentViewSet(viewsets.ModelViewSet):
         users = User.objects.filter(userdetails__department=department)
         serializer = UserSerializer(users, many=True)
         return Response(serializer.data)
+    
+    @action(detail=True, methods=["post"])
+    def update_shifts(self, request, pk=None):
+        """Update shifts for this department"""
+        department = self.get_object()
+        shift_ids = request.data.get('shift_ids', [])
+        workweek = request.data.get('workweek', [])
+        
+        # Update shifts
+        if shift_ids is not None:
+            department.shifts.set(shift_ids)
+        
+        # Update workweek
+        if workweek is not None:
+            department.workweek = workweek
+            
+        department.save()
+        
+        serializer = DepartmentSerializer(department)
+        return Response(serializer.data)
 
 
 class UserViewSet(viewsets.ReadOnlyModelViewSet):
@@ -72,7 +92,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         filters.SearchFilter,
         filters.OrderingFilter,
     ]
-    filterset_fields = ["is_staff", "is_active"]
+    filterset_fields = ["is_staff", "is_active", "userdetails__department"]
     search_fields = [
         "username",
         "email",
