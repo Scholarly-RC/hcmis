@@ -1,7 +1,10 @@
 {% load static %}
 <!-- Notification Dropdown Menu -->
 <div id="userNotification"
-     class="z-50 hidden w-full max-w-sm bg-white divide-y divide-gray-100 rounded-lg shadow dark:bg-gray-800 dark:divide-gray-700">
+     x-cloak
+     x-show="notificationsDropdown"
+     x-on:click.away="notificationsDropdown = false"
+     class="absolute top-full right-0 z-50 w-96 max-w-sm bg-white divide-y divide-gray-100 rounded-lg shadow dark:bg-gray-800 dark:divide-gray-700">
     <div class="block px-4 py-2 font-medium text-center text-gray-700 rounded-t-lg bg-gray-50 dark:bg-gray-800 dark:text-white">
         Notifications
     </div>
@@ -15,6 +18,8 @@
                     <div class="flex flex-row me-1">
                         <div class="relative flex-shrink-0">
                             <img class="rounded-full w-11 h-11"
+                                 height="44"
+                                 width="44"
                                  src="{% if notification.sender.userdetails.profile_picture %}{{ notification.sender.userdetails.profile_picture.url }}{% else %}{% static "assets\imgs\user-profile-icon.jpg" %}{% endif %}"
                                  alt="user_{{ notification.sender }}_alt_pic">
                             <div class="absolute flex items-center justify-center w-5 h-5 ms-6 -mt-5 bg-blue-600 border border-white rounded-full dark:border-gray-800">

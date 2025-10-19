@@ -399,7 +399,8 @@
                                                                        class="w-full ms-2 text-sm text-start font-medium text-gray-900 rounded dark:text-gray-300">
                                                                     {{ user.userdetails.get_user_fullname|title }}
                                                                     <br>
-                                                                    ({% if not user.userdetails.is_employee %}{{ user.userdetails.get_user_full_user_role }} -{% endif %}
+                                                                    (
+                                                                    {% if not user.userdetails.is_employee %}{{ user.userdetails.get_user_full_user_role }} -{% endif %}
                                                                     {{ user.userdetails.department }})
                                                                 </label>
                                                             </div>
@@ -435,7 +436,8 @@
                                                                        class="w-full ms-2 text-sm text-start font-medium text-gray-900 rounded dark:text-gray-300">
                                                                     {{ user.userdetails.get_user_fullname|title }}
                                                                     <br>
-                                                                    ({% if not user.userdetails.is_employee %}{{ user.userdetails.get_user_full_user_role }} -{% endif %}
+                                                                    (
+                                                                    {% if not user.userdetails.is_employee %}{{ user.userdetails.get_user_full_user_role }} -{% endif %}
                                                                     {{ user.userdetails.department }})
                                                                 </label>
                                                             </div>

@@ -234,3 +234,6 @@
   border-color: #63b3ed;
   outline: none;
 }
+
+/* Prevent FOUC with Alpine.js x-cloak */
+[x-cloak] { display: none !important; }

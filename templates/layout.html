@@ -7,7 +7,6 @@
         <title>
             {% block title %}{% endblock %}
         </title>
-        <link href="{% static "assets/css/flowbite.min.css" %}" rel="stylesheet" />
         <link href="{% static "assets/css/global.css" %}" rel="stylesheet" />
         {% tailwind_css %}
         <script src="{% static 'assets/js/apexcharts.js' %}"></script>
@@ -21,7 +20,6 @@
         <div id="global_alert_container"
              class="fixed top-20 right-4 flex flex-col items-end max-w-lg z-50"></div>
         <div id="chat_container"></div>
-        <script src="{% static 'assets/js/flowbite.min.js' %}"></script>
         <script src="{% static 'assets/js/dark-mode.js' %}"></script>
         <script src="{% static 'assets/js/htmx.min.js' %}"></script>
         <script src="{% static 'assets/js/jquery-3.7.1.min.js' %}"></script>
@@ -77,65 +75,6 @@
                 });
             })
         </script>
-        <script>
-            document.body.addEventListener("toggleChatWindow", (event) => {
-                var dropdown = document.getElementById("userMenuDropdown");
-                if (dropdown) {
-                    dropdown.classList.toggle("hidden");
-                }
-            });
-        </script>
-        <script>
-            (function() {
-                const $targetEl = document.getElementById('moduleDropdownMenu');
-                const $triggerEl = document.getElementById('moduleDropdownButton');
-
-
-                const options = {
-                    placement: 'bottom',
-                    triggerType: 'click',
-                    offsetSkidding: 0,
-                    offsetDistance: 10,
-                    delay: 300,
-                    ignoreClickOutsideClass: false,
-                };
-
-                const instanceOptions = {
-                    id: 'moduleDropdownMenu',
-                    override: true
-                };
-
-                const appMenuDropdown = new Dropdown($targetEl, $triggerEl, options, instanceOptions);
-            })();
-        </script>
-        <script>
-            (function() {
-                const $targetEl = document.getElementById('userNotification');
-                const $triggerEl = document.getElementById('userNotificationButton');
-
-                const retrieveNotification = () => {
-                    htmx.ajax('POST', '{% url "core:retrieve_notifications" %}');
-                };
-
-                const options = {
-                    placement: 'bottom',
-                    triggerType: 'click',
-                    offsetSkidding: 0,
-                    offsetDistance: 10,
-                    delay: 300,
-                    ignoreClickOutsideClass: false,
-                    onShow: () => {
-                        retrieveNotification();
-                    },
-                };
-
-                const instanceOptions = {
-                    id: 'userNotification',
-                    override: true
-                };
-
-                const dropdown = new Dropdown($targetEl, $triggerEl, options, instanceOptions);
-            })();
-        </script>
+        <script src="{% static 'assets/js/alpine.min.js' %}"></script>
     </body>
 </html>
