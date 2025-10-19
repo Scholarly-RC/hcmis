@@ -15,3 +15,5 @@ staticfiles/
 node_modules/
 
 dump.rdb
+opencode.json
+AGENTS.md
