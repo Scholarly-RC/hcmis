@@ -40,12 +40,9 @@ def convert_document_to_pdf(uploaded_file_instance, file_name):
         output_pdf_path = document_path.replace(document_extension, ".pdf")
 
         if os.path.exists(output_pdf_path):
-            print(output_pdf_path)
             converted_file_path = output_pdf_path.split("media/", 1)[-1]
-            print(converted_file_path)
             uploaded_file_instance.resource_pdf.name = converted_file_path
             uploaded_file_instance.save()
-            print("PDF conversion successful.")
         else:
             logger.warning("PDF conversion failed: Output file not found.")
 
@@ -61,4 +58,3 @@ def convert_document_to_pdf(uploaded_file_instance, file_name):
         lock.release()
         if os.path.exists(lock_file):
             os.remove(lock_file)
-            print("Lock file removed.")
