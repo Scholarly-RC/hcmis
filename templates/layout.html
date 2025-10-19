@@ -17,8 +17,7 @@
     <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-gray-50 dark:bg-gray-800">
         {% block content %}{% endblock %}
-        <div id="global_alert_container"
-             class="fixed top-20 right-4 flex flex-col items-end max-w-lg z-50"></div>
+        
         <div id="chat_container"></div>
         <script src="{% static 'assets/js/dark-mode.js' %}"></script>
         <script src="{% static 'assets/js/htmx.min.js' %}"></script>
@@ -27,54 +26,7 @@
         <script src="{% static 'assets/js/main.js' %}"></script>
         {% block javascript %}
         {% endblock javascript %}
-        <script>
-            htmx.onLoad(function(content) {
-                content.addEventListener("initializeGlobalAlert", (event) => {
-                    const {
-                        message,
-                        type,
-                        duration
-                    } = event.detail;
-
-                    const safeDetail = {
-                        message,
-                        type,
-                        duration,
-                    };
-
-                    htmx.ajax("GET", '{% url "show_alert" %}', {
-                        values: {
-                            details: JSON.stringify(safeDetail),
-                        },
-                    });
-                });
-
-                content.addEventListener("showGlobalAlert", (event) => {
-                    const alertId = event?.detail?.alertId
-                    const alertCloseId = event?.detail?.alertCloseId
-                    const alertDuration = event?.detail?.alertDuration
-
-                    const $targetAlert = content.querySelector(`#${alertId}`);
-                    const $targetCloseTrigger = content.querySelector(`#${alertCloseId}`);
-
-                    const options = {
-                        transition: 'transition-opacity',
-                        duration: 1000,
-                        timing: 'ease-out',
-                    };
-
-                    const instanceOptions = {
-                        id: alertId,
-                        override: true
-                    };
-
-                    const dismiss = new Dismiss($targetAlert, $targetCloseTrigger, options, instanceOptions);
-                    setTimeout(() => {
-                        dismiss.hide();
-                    }, alertDuration * 1000);
-                });
-            })
-        </script>
+        
         <script src="{% static 'assets/js/alpine.min.js' %}"></script>
     </body>
 </html>
