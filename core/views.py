@@ -12,58 +12,38 @@ from django.http import HttpResponse
 from django.http.request import QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django_htmx.http import (
-    HttpResponseClientRedirect,
-    reswap,
-    retarget,
-    trigger_client_event,
-)
+from django_htmx.http import (HttpResponseClientRedirect, reswap, retarget,
+                              trigger_client_event)
 from openpyxl import load_workbook
 from render_block import render_block_to_string
 
-from attendance.utils.date_utils import (
-    get_current_local_date,
-    get_date_object_from_date_str,
-)
-from core.actions import (
-    process_add_app_log_entry,
-    process_add_department,
-    process_add_personal_file,
-    process_change_profile_picture,
-    process_delete_department,
-    process_delete_personal_file,
-    process_edit_department,
-    process_get_or_create_intial_user_one_to_one_fields,
-    process_update_user_and_user_details,
-)
+from attendance.utils.date_utils import (get_current_local_date,
+                                         get_date_object_from_date_str)
+from core.actions import (process_add_app_log_entry, process_add_department,
+                          process_add_personal_file,
+                          process_change_profile_picture,
+                          process_delete_department,
+                          process_delete_personal_file,
+                          process_edit_department,
+                          process_get_or_create_intial_user_one_to_one_fields,
+                          process_update_user_and_user_details)
 from core.decorators import hr_required
 from core.models import Department, Notification, PersonalFile
-from core.notification import mark_notification_read, user_has_unread_notification
-from core.utils import (
-    check_if_biometric_uid_exists,
-    check_user_has_password,
-    generate_username_from_employee_id,
-    get_app_logs,
-    get_civil_status_list,
-    get_education_list,
-    get_education_list_with_degrees_earned,
-    get_gender_list,
-    get_personal_file_categories,
-    get_religion_list,
-    get_role_list,
-    get_user_personal_files,
-    get_user_with_logs,
-    get_users_sorted_by_department,
-    profile_picture_validation,
-)
-from core.validations import (
-    department_validation,
-    edit_department_validation,
-    password_validation,
-    personal_file_validation,
-)
+from core.notification import (mark_notification_read,
+                               user_has_unread_notification)
+from core.utils import (check_if_biometric_uid_exists, check_user_has_password,
+                        generate_username_from_employee_id, get_app_logs,
+                        get_civil_status_list, get_education_list,
+                        get_education_list_with_degrees_earned,
+                        get_gender_list, get_personal_file_categories,
+                        get_religion_list, get_role_list,
+                        get_user_personal_files, get_user_with_logs,
+                        get_users_sorted_by_department,
+                        profile_picture_validation)
+from core.validations import (department_validation,
+                              edit_department_validation, password_validation,
+                              personal_file_validation)
 from hris.exceptions import PersonalFilesBlockNotFound
-from hris.utils import create_global_alert_instance
 from payroll.utils import get_department_list, get_rank_choices
 
 logger = logging.getLogger(__name__)
@@ -279,9 +259,6 @@ def user_profile(request):
                 f"Updated account profile information. Updated details: {full_user_details}.",
             )
 
-            response = create_global_alert_instance(
-                response, "Profile successfully updated.", "SUCCESS"
-            )
             response.content = render_block_to_string(
                 "core/user_profile.html", "profile_information_section", context
             )
@@ -322,9 +299,6 @@ def change_user_password(request):
                 )
 
             if new_password != confirm_password:
-                response = create_global_alert_instance(
-                    response, "Passwords do not match.", "WARNING"
-                )
                 return response
 
             if modify_selected_user:
@@ -334,11 +308,6 @@ def change_user_password(request):
 
             if correct_password:
                 if current_password == new_password and not modify_selected_user:
-                    response = create_global_alert_instance(
-                        response,
-                        "New password cannot be the same as your old password.",
-                        "WARNING",
-                    )
                     return response
                 else:
                     user.set_password(confirm_password)
@@ -351,29 +320,12 @@ def change_user_password(request):
                             else f"Changed user #{user.id} password."
                         ),
                     )
-                    response = create_global_alert_instance(
-                        response,
-                        (
-                            "Your password have been successfully changed. You will now be logged out of the site. Please refresh the page and log in again to continue."
-                            if not modify_selected_user
-                            else "Selected user's password have been successfully changed."
-                        ),
-                        "SUCCESS",
-                    )
                     return response
             else:
-                response = create_global_alert_instance(
-                    response, "Current password is incorrect.", "WARNING"
-                )
                 return response
         except Exception as error:
             logger.error(
                 "An error occurred while changing the user password", exc_info=True
-            )
-            response = create_global_alert_instance(
-                response,
-                "An error occurred while processing your request. Please try again.",
-                "DANGER",
             )
             return response
 
@@ -390,7 +342,6 @@ def upload_user_profile_picture(request):
         response = reswap(response, "outerHTML")
 
         if error:
-            response = create_global_alert_instance(response, error, "WARNING")
             response.content = render_block_to_string(
                 "core/user_profile.html", "profile_picture_section", context
             )
@@ -401,9 +352,6 @@ def upload_user_profile_picture(request):
             process_add_app_log_entry(
                 request.user.id,
                 "Uploaded account profile picture.",
-            )
-            response = create_global_alert_instance(
-                response, "Profile picture successfully uploaded.", "SUCCESS"
             )
 
             context.update(
@@ -443,11 +391,6 @@ def add_personal_files(request):
             try:
                 errors = personal_file_validation(file_data=file_data)
                 if errors:
-                    response = create_global_alert_instance(
-                        response,
-                        f"{errors[0]}",
-                        "WARNING",
-                    )
                     response = reswap(response, "none")
                     return response
 
@@ -457,11 +400,7 @@ def add_personal_files(request):
                 process_add_app_log_entry(
                     request.user.id, f"Added a personal file ({new_file.name})."
                 )
-                response = create_global_alert_instance(
-                    response,
-                    "Personal file has been successfully added.",
-                    "SUCCESS",
-                )
+
                 response = trigger_client_event(
                     response, "closeAddFileModal", after="swap"
                 )
@@ -474,11 +413,6 @@ def add_personal_files(request):
                 response = reswap(response, "none")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while adding the personal file. Error details: {error}.",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -545,9 +479,7 @@ def delete_selected_personal_file(request):
                 process_add_app_log_entry(
                     request.user.id, f"Deleted a personal file ({file_name})."
                 )
-                response = create_global_alert_instance(
-                    response, "Selected Personal File successfully deleted.", "SUCCESS"
-                )
+
                 response = trigger_client_event(
                     response, "closePersonalFileDeleteConfigmationModal", after="swap"
                 )
@@ -559,11 +491,6 @@ def delete_selected_personal_file(request):
                 )
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while deleting the personal file. Error details: {error}.",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -665,13 +592,23 @@ def add_new_user(request):
     context = {}
     data = request.POST
     first_name = data["first_name"].strip()
-    middle_name = data["middle_name"].strip()
+    middle_name = data.get("middle_name", "").strip()
     last_name = data["last_name"].strip()
     email = data["email"].strip().lower()
-    employee_id = data["employee_id"].strip()
+    employee_id = data.get("employee_id", "").strip()
+    password = data.get("password", "").strip()
+    confirm_password = data.get("confirm_password", "").strip()
 
     if request.method == "POST":
         response = HttpResponse()
+
+        # Validate password if provided
+        if password or confirm_password:
+            password_errors = password_validation(password, confirm_password)
+            if password_errors:
+                response = reswap(response, "none")
+                return response
+
         try:
             user, created = User.objects.get_or_create(
                 email=email,
@@ -685,24 +622,26 @@ def add_new_user(request):
                 user_details, _, _ = (
                     process_get_or_create_intial_user_one_to_one_fields(user)
                 )
-                user_details[0].middle_name = middle_name
-                user_details[0].employee_number = employee_id
+                user_details[0].middle_name = middle_name if middle_name else None
+                user_details[0].employee_number = employee_id if employee_id else None
                 user_details[0].save()
-                user.username = generate_username_from_employee_id(employee_id)
+
+                # Generate proper username if employee_id is provided
+                if employee_id:
+                    user.username = generate_username_from_employee_id(employee_id)
+
+                # Set password if provided
+                if password:
+                    user.set_password(password)
+
                 user.save()
                 process_add_app_log_entry(
                     request.user.id, f"Added a new user (#{user.id})."
                 )
                 response = HttpResponseClientRedirect(reverse("core:user_management"))
             else:
-                response = create_global_alert_instance(
-                    response, "Email already exists.", "INFO"
-                )
                 response = reswap(response, "none")
         except IntegrityError as error:
-            response = create_global_alert_instance(
-                response, "User credentials already exists.", "INFO"
-            )
             response = reswap(response, "none")
     return response
 
@@ -782,9 +721,6 @@ def modify_user_details(request, pk):
                 f"Updated the profile of user #{user.id}. New details: {full_user_details}.",
             )
 
-            response = create_global_alert_instance(
-                response, "Selected user successfully updated.", "SUCCESS"
-            )
             context["selected_user"] = updated_user
 
             response.content = render_block_to_string(
@@ -835,17 +771,8 @@ def modify_user_biometric_details(request, pk):
                 request.user.id, f"Updated user #{user.id} biometric configuration."
             )
 
-            response = create_global_alert_instance(
-                response,
-                "User biometric configuration successfully updated.",
-                "SUCCESS",
-            )
         else:
-            response = create_global_alert_instance(
-                response,
-                "Provided Biometric UID is already in use by another user.",
-                "WARNING",
-            )
+            pass
         if "user_profile" in data:
             context["current_user"] = user
             response.content = render_block_to_string(
@@ -886,17 +813,9 @@ def shift_modification_permission(request, pk):
 
         response = HttpResponse()
         if user_details.department is not None:
-            response = create_global_alert_instance(
-                response,
-                "User shift modification permission successfully updated.",
-                "SUCCESS",
-            )
+            pass
         else:
-            response = create_global_alert_instance(
-                response,
-                "A department must be assigned to the user before modifying shift modification permission.",
-                "WARNING",
-            )
+            pass
         response.content = render_block_to_string(
             "core/modify_user_profile.html",
             "shift_modification_permission_section",
@@ -935,11 +854,7 @@ def user_resignation(request, pk):
         )
 
         response = HttpResponse()
-        response = create_global_alert_instance(
-            response,
-            "User resignation successfully updated.",
-            "SUCCESS",
-        )
+
         response.content = render_block_to_string(
             "core/modify_user_profile.html",
             "user_resignation_section",
@@ -964,11 +879,22 @@ def bulk_add_new_users(request):
             for row in sheet.iter_rows(min_row=2, values_only=True):
                 email, employee_id = row[0], row[1]
 
+                # Handle null/empty employee_id
+                if employee_id:
+                    employee_id = str(employee_id).strip()
+                else:
+                    employee_id = None
+
+                # Use employee_id for username if available, otherwise use email
+                username = (
+                    generate_username_from_employee_id(employee_id)
+                    if employee_id
+                    else email
+                )
+
                 user, created = User.objects.get_or_create(
                     email=email,
-                    defaults={
-                        "username": generate_username_from_employee_id(employee_id)
-                    },
+                    defaults={"username": username},
                 )
                 if created:
                     new_user_counter += 1
@@ -1037,10 +963,6 @@ def open_notification(request):
             return response
         except Exception as error:
             logger.error(f"Error accessing notification", exc_info=True)
-            response = create_global_alert_instance(
-                response,
-                f"Something went wrong when accessing selected notification. Details: {error}.",
-            )
             response = reswap(response, "none")
             return response
 
@@ -1076,11 +998,6 @@ def add_department(request):
             try:
                 errors = department_validation(department_data=data)
                 if errors:
-                    response = create_global_alert_instance(
-                        response,
-                        f"{errors[0]}",
-                        "WARNING",
-                    )
                     response = reswap(response, "none")
                     return response
 
@@ -1090,11 +1007,7 @@ def add_department(request):
                     request.user.id,
                     f"Added a new department has been added ({new_department.name}).",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    "Department has been successfully added.",
-                    "SUCCESS",
-                )
+
                 response = trigger_client_event(
                     response, "closeAddDepartmentModal", after="swap"
                 )
@@ -1105,11 +1018,6 @@ def add_department(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while adding a new department. Error details: {error}.",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -1139,11 +1047,6 @@ def edit_department(request):
             try:
                 errors = edit_department_validation(data)
                 if errors:
-                    response = create_global_alert_instance(
-                        response,
-                        f"{errors[0]}",
-                        "WARNING",
-                    )
                     response = reswap(response, "none")
                     return response
                 updated_department = process_edit_department(payload=data)
@@ -1152,11 +1055,7 @@ def edit_department(request):
                     request.user.id,
                     f"Selected department has been updated ({updated_department.name}).",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    "Department has been successfully updated.",
-                    "SUCCESS",
-                )
+
                 response = trigger_client_event(
                     response, "closeEditDepartmentModal", after="swap"
                 )
@@ -1167,11 +1066,6 @@ def edit_department(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while updating a department. Error details: {error}.",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -1211,9 +1105,7 @@ def delete_department(request):
                 process_add_app_log_entry(
                     request.user.id, f"Deleted a department ({department_name})."
                 )
-                response = create_global_alert_instance(
-                    response, "Department successfully deleted.", "SUCCESS"
-                )
+
                 response = trigger_client_event(
                     response, "closeDepartmentDeleteConfigmationModal", after="swap"
                 )
@@ -1224,11 +1116,6 @@ def delete_department(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while deleting the department. Error details: {error}.",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 

@@ -14,28 +14,18 @@ from core.actions import process_add_app_log_entry
 from core.decorators import hr_required
 from core.notification import create_notification
 from core.utils import get_users_sorted_by_department
-from hris.utils import create_global_alert_instance
-from leave.actions import (
-    process_add_user_used_leave_credits,
-    process_create_leave_request,
-    process_delete_submit_leave_request,
-    process_reset_user_leave_credits,
-    process_set_department_approver,
-    process_set_user_leave_credit,
-    process_submit_leave_request_response,
-)
+from leave.actions import (process_add_user_used_leave_credits,
+                           process_create_leave_request,
+                           process_delete_submit_leave_request,
+                           process_reset_user_leave_credits,
+                           process_set_department_approver,
+                           process_set_user_leave_credit,
+                           process_submit_leave_request_response)
 from leave.enums import LeaveRequestAction
 from leave.models import Leave
-from leave.utils import (
-    get_approvers_per_department,
-    get_department_heads,
-    get_directors,
-    get_leave_to_review,
-    get_leave_types,
-    get_leave_year_list,
-    get_presidents,
-    get_user_leave,
-)
+from leave.utils import (get_approvers_per_department, get_department_heads,
+                         get_directors, get_leave_to_review, get_leave_types,
+                         get_leave_year_list, get_presidents, get_user_leave)
 from payroll.utils import get_department_list
 from performance.utils import get_user_with_hr_role
 
@@ -109,9 +99,7 @@ def user_leave_request(request):
                 process_add_app_log_entry(
                     request.user.id, f"Created a leave request ({new_leave})."
                 )
-                response = create_global_alert_instance(
-                    response, "Leave request created successfully.", "SUCCESS"
-                )
+
                 response = trigger_client_event(
                     response, "closeCreateLeaveRequestModal", after="swap"
                 )
@@ -119,12 +107,6 @@ def user_leave_request(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while creating the leave request: {error}",
-                    "DANGER",
-                )
-                response = reswap(response, "none")
                 return response
 
 
@@ -185,21 +167,10 @@ def user_review_leave_request(request):
                 process_add_app_log_entry(
                     request.user.id, f"{user_response} a leave request ({leave})."
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"You have {user_response} the Leave request by {leave.user.userdetails.get_user_fullname()} on {leave.date}.",
-                    type="SUCCESS",
-                )
                 response = retarget(response, "closest .review-leave-request-card")
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error has occured while responing to the selected leave request. Details: {error}",
-                    "DANGER",
-                )
-                response = reswap(response, "none")
                 return response
 
 
@@ -281,20 +252,10 @@ def review_leave_request(request):
                 process_add_app_log_entry(
                     request.user.id, f"{user_response} a leave request ({leave})."
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"You have {user_response} the leave request submitted by {leave.user.userdetails.get_user_fullname()} on {leave.date}.",
-                    type="SUCCESS",
-                )
                 response = retarget(response, "closest .review-leave-request-card")
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while processing the selected leave request. Details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -323,11 +284,6 @@ def delete_leave_request(request, leave_id=""):
             context["leave_data"] = leave_to_review
             process_add_app_log_entry(
                 request.user.id, f"Deleted a leave request ({deleted_leave_details})."
-            )
-            response = create_global_alert_instance(
-                response,
-                "The selected leave request has been deleted successfully.",
-                "SUCCESS",
             )
             response = retarget(response, "#leave_list")
             response = reswap(response, "outerHTML")
@@ -396,19 +352,9 @@ def approver_settings(request):
                     request.user.id,
                     f"Updated approver settings. Details: ({leave_approver})",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"The leave approvers for the department '{leave_approver.department}' have been successfully set.",
-                    "SUCCESS",
-                )
                 response = reswap(response, "none")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while updating approvers for the selected department. Details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -500,11 +446,6 @@ def edit_leave_credit_settings(request):
                     request.user.id,
                     f"Updated user ({user.userdetails.get_user_fullname()}) leave credit. Details: {leave_credit.credits}.",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"Leave credit of selected user has been successfully updated.",
-                    "SUCCESS",
-                )
                 response = trigger_client_event(
                     response, "updateleaveCreditList", after="swap"
                 )
@@ -514,12 +455,6 @@ def edit_leave_credit_settings(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"Something went wrong while updating the selected user's leave credit. Details: {error}",
-                    "DANGER",
-                )
-                response = reswap(response, "none")
                 return response
 
 
@@ -556,11 +491,6 @@ def reset_used_leave_credits(request):
                     request.user.id,
                     f"Reset user ({user.userdetails.get_user_fullname()})'s leave credits.",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"Leave credits for the selected user have been successfully reset.",
-                    "SUCCESS",
-                )
                 response = trigger_client_event(
                     response, "updateleaveCreditList", after="swap"
                 )
@@ -570,12 +500,6 @@ def reset_used_leave_credits(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while attempting to reset the leave credits for the selected user. Error details: {error}",
-                    "DANGER",
-                )
-                response = reswap(response, "none")
                 return response
 
 

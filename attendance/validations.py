@@ -2,7 +2,8 @@ from datetime import datetime
 
 from django.apps import apps
 
-from attendance.utils.date_utils import get_date_object_from_date_str, get_time_object
+from attendance.utils.date_utils import (get_date_object_from_date_str,
+                                         get_time_object)
 
 
 def add_holiday_validation(payload):

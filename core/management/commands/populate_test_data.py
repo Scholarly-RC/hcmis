@@ -5,46 +5,20 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
-from attendance.models import (
-    AttendanceRecord,
-    DailyShiftRecord,
-    DailyShiftSchedule,
-    Holiday,
-    OverTime,
-    Shift,
-    ShiftSwap,
-)
+from attendance.models import (AttendanceRecord, DailyShiftRecord,
+                               DailyShiftSchedule, Holiday, OverTime, Shift,
+                               ShiftSwap)
 from chat.models import Message
-from core.models import (
-    AppLog,
-    BiometricDetail,
-    Department,
-    Notification,
-    PersonalFile,
-    UserDetails,
-)
+from core.models import (AppLog, BiometricDetail, Department, Notification,
+                         PersonalFile, UserDetails)
 from leave.models import Leave, LeaveApprover, LeaveCredit
-from payroll.models import (
-    FixedCompensation,
-    Job,
-    MandatoryDeductionConfiguration,
-    MinimumWage,
-    Mp2,
-    Payslip,
-    ThirteenthMonthPay,
-    ThirteenthMonthPayVariableDeduction,
-    VariableCompensation,
-    VariableDeduction,
-)
-from performance.models import (
-    Evaluation,
-    Poll,
-    Post,
-    PostContent,
-    Questionnaire,
-    SharedResource,
-    UserEvaluation,
-)
+from payroll.models import (FixedCompensation, Job,
+                            MandatoryDeductionConfiguration, MinimumWage, Mp2,
+                            Payslip, ThirteenthMonthPay,
+                            ThirteenthMonthPayVariableDeduction,
+                            VariableCompensation, VariableDeduction)
+from performance.models import (Evaluation, Poll, Post, PostContent,
+                                Questionnaire, SharedResource, UserEvaluation)
 
 
 class Command(BaseCommand):

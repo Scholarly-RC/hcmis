@@ -5,7 +5,8 @@ from django.contrib.auth import get_user_model
 from django.db.models import BooleanField, Case, Q, Value, When
 from django.utils.timezone import make_aware
 
-from attendance.utils.date_utils import get_date_object, get_date_object_from_date_str
+from attendance.utils.date_utils import (get_date_object,
+                                         get_date_object_from_date_str)
 from core.models import UserDetails
 
 

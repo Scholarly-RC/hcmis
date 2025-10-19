@@ -1,14 +1,7 @@
 from django.contrib import admin
 
-from performance.models import (
-    Evaluation,
-    Poll,
-    Post,
-    PostContent,
-    Questionnaire,
-    SharedResource,
-    UserEvaluation,
-)
+from performance.models import (Evaluation, Poll, Post, PostContent,
+                                Questionnaire, SharedResource, UserEvaluation)
 
 admin.site.register(Evaluation)
 admin.site.register(Poll)

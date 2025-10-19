@@ -7,13 +7,10 @@ from django.utils.translation import gettext_lazy as _
 from prose.fields import RichTextField
 from prose.models import AbstractDocument
 
-from performance.utils import (
-    extract_filename_and_extension,
-    get_list_mean,
-    get_question_rating_mean_from_evaluations,
-    get_shared_resources_directory_path,
-    get_user_questionnaire,
-)
+from performance.utils import (extract_filename_and_extension, get_list_mean,
+                               get_question_rating_mean_from_evaluations,
+                               get_shared_resources_directory_path,
+                               get_user_questionnaire)
 
 
 # Create your models here.

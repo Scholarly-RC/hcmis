@@ -8,23 +8,17 @@ from django_htmx.http import reswap, retarget, trigger_client_event
 from render_block import render_block_to_string
 
 from reports_and_analytics.utils import (
-    get_age_demographics_report_data,
-    get_all_employees_report_data,
-    get_daily_staffing_report_data,
-    get_education_level_report_data,
+    get_age_demographics_report_data, get_all_employees_report_data,
+    get_daily_staffing_report_data, get_education_level_report_data,
     get_employee_leave_summary_report_data,
     get_employee_performance_evaluation_summary_data,
     get_employee_yearly_salary_salary_report_data,
     get_employees_per_department_report_data,
     get_filter_contexts_for_specific_report,
-    get_gender_demographics_report_data,
-    get_list_of_modules,
-    get_religion_report_data,
-    get_reports_for_specific_module,
-    get_resignation_report_data,
-    get_yearly_salary_expense_report_data,
-    get_years_of_experience_report_data,
-)
+    get_gender_demographics_report_data, get_list_of_modules,
+    get_religion_report_data, get_reports_for_specific_module,
+    get_resignation_report_data, get_yearly_salary_expense_report_data,
+    get_years_of_experience_report_data)
 
 
 @login_required(login_url="/login")

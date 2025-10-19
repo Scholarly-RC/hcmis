@@ -22,11 +22,6 @@ urlpatterns = [
         "reports_and_analytics/",
         include("reports_and_analytics.urls", namespace="reports_and_analytics"),
     ),
-    path(
-        "alert/",
-        hris_views.show_alert,
-        name="show_alert",
-    ),
     path("", include("core.urls", namespace="core")),
     path("prose/", include("prose.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,14 +1,8 @@
 from django.contrib import admin
 
-from attendance.models import (
-    AttendanceRecord,
-    DailyShiftRecord,
-    DailyShiftSchedule,
-    Holiday,
-    OverTime,
-    Shift,
-    ShiftSwap,
-)
+from attendance.models import (AttendanceRecord, DailyShiftRecord,
+                               DailyShiftSchedule, Holiday, OverTime, Shift,
+                               ShiftSwap)
 
 admin.site.register(AttendanceRecord)
 admin.site.register(DailyShiftRecord)

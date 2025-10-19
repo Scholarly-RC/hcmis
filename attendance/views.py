@@ -17,88 +17,55 @@ from django_q.tasks import async_task
 from render_block import render_block_to_string
 
 from attendance.actions import (
-    manually_set_user_clocked_time,
-    process_add_holiday,
+    manually_set_user_clocked_time, process_add_holiday,
     process_adding_shift_swap_request,
     process_apply_department_fixed_or_dynamic_shift,
-    process_approving_swap_request,
-    process_bulk_daily_shift_schedule,
-    process_create_new_shift,
-    process_create_overtime_request,
-    process_daily_shift_schedule,
-    process_delete_holiday,
-    process_delete_user_clocked_time,
-    process_deleting_overtime_request,
-    process_modify_department_shift,
-    process_rejecting_swap_request,
-    process_removing_shift,
-    process_respond_to_overtime_request,
-    process_update_clocked_time,
-)
-from attendance.models import (
-    AttendanceRecord,
-    DailyShiftRecord,
-    Holiday,
-    OverTime,
-    Shift,
-    ShiftSwap,
-)
+    process_approving_swap_request, process_bulk_daily_shift_schedule,
+    process_create_new_shift, process_create_overtime_request,
+    process_daily_shift_schedule, process_delete_holiday,
+    process_delete_user_clocked_time, process_deleting_overtime_request,
+    process_modify_department_shift, process_rejecting_swap_request,
+    process_removing_shift, process_respond_to_overtime_request,
+    process_update_clocked_time)
+from attendance.models import (AttendanceRecord, DailyShiftRecord, Holiday,
+                               OverTime, Shift, ShiftSwap)
 from attendance.utils.assign_shift_utils import get_employee_assignments
 from attendance.utils.attendance_utils import (
     get_employees_list_per_department,
-    get_employees_with_same_day_different_shit,
-    get_user_clocked_time,
-    get_user_daily_shift_record_shifts,
-)
-from attendance.utils.date_utils import (
-    get_current_local_date,
-    get_date_object,
-    get_date_object_from_date_str,
-    get_day_name_from_date,
-    get_list_of_months,
-    get_number_of_days_in_a_month,
-    get_readable_date,
-)
+    get_employees_with_same_day_different_shit, get_user_clocked_time,
+    get_user_daily_shift_record_shifts)
+from attendance.utils.date_utils import (get_current_local_date,
+                                         get_date_object,
+                                         get_date_object_from_date_str,
+                                         get_day_name_from_date,
+                                         get_list_of_months,
+                                         get_number_of_days_in_a_month,
+                                         get_readable_date)
 from attendance.utils.holiday_utils import (
     get_holiday_for_specific_date_range,
-    get_holiday_for_specific_month_and_year,
-    get_holidays,
-    get_holidays_year_list,
-)
+    get_holiday_for_specific_month_and_year, get_holidays,
+    get_holidays_year_list)
 from attendance.utils.overtime_utils import (
     check_user_has_approved_overtime_on_specific_date_range,
-    get_all_overtime_request,
-    get_overtime_request_approvers,
-    get_overtime_request_status_list,
-    get_overtime_requests_year_list,
-    get_user_overtime_approver,
-    get_user_overtime_requests,
-    get_user_overtime_requests_to_approve,
-)
+    get_all_overtime_request, get_overtime_request_approvers,
+    get_overtime_request_status_list, get_overtime_requests_year_list,
+    get_user_overtime_approver, get_user_overtime_requests,
+    get_user_overtime_requests_to_approve)
 from attendance.utils.shift_utils import get_all_shifts
-from attendance.utils.swap_utils import (
-    get_pending_swap_requests,
-    get_user_shift_swap_request,
-    get_users_involved_with_swap_requests,
-    get_years_for_existing_swap_requests,
-)
-from attendance.validations import (
-    add_holiday_validation,
-    add_new_clocked_time_validation,
-    create_new_shift_validation,
-    request_swap_validation,
-)
+from attendance.utils.swap_utils import (get_pending_swap_requests,
+                                         get_user_shift_swap_request,
+                                         get_users_involved_with_swap_requests,
+                                         get_years_for_existing_swap_requests)
+from attendance.validations import (add_holiday_validation,
+                                    add_new_clocked_time_validation,
+                                    create_new_shift_validation,
+                                    request_swap_validation)
 from core.actions import process_add_app_log_entry
 from core.decorators import hr_or_dept_head_required, hr_required
 from core.models import BiometricDetail, Department, UserDetails
 from core.notification import create_notification
-from hris.utils import create_global_alert_instance
-from leave.utils import (
-    check_user_has_approved_leave_on_specific_date_range,
-    get_department_heads,
-    get_directors,
-    get_presidents,
-)
+from leave.utils import (check_user_has_approved_leave_on_specific_date_range,
+                         get_department_heads, get_directors, get_presidents)
 from payroll.utils import get_department_list
 
 
@@ -298,15 +265,8 @@ def sync_user_attendance(request, year="", month=""):
                         current_biometric_data,
                     )
                     attendance_record.save()
-            response = create_global_alert_instance(
-                response, "Attendance data successfully synced.", "SUCCESS"
-            )
+
         else:
-            response = create_global_alert_instance(
-                response,
-                "Your Biometric Device User ID has not been set. Please configure it in your profile before proceeding.",
-                "DANGER",
-            )
             response = reswap(response, "none")
         return response
 
@@ -321,9 +281,6 @@ def request_swap(request):
         errors = request_swap_validation(user=user)
         if errors:
             for error in errors:
-                response = create_global_alert_instance(
-                    response, errors[error], "WARNING"
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -434,20 +391,10 @@ def submit_request_swap(request):
                 request.user.id,
                 f"Requested shift swap with {shift_swap.requested_for.userdetails.get_user_fullname().title()} - ({shift_swap.get_requested_shift_swap_details()}).",
             )
-            response = create_global_alert_instance(
-                response,
-                "Your shift swap request has been successfully submitted.",
-                "SUCCESS",
-            )
             response = reswap(response, "none")
             return response
 
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while processing your shift swap request. Please try again later. Details: {error}.",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -510,11 +457,6 @@ def respond_to_swap_request(request):
                         request.user.id,
                         f"Approved {shift_swap.requested_by.userdetails.get_user_fullname().title()} shift swap request ({shift_swap.get_requested_shift_swap_details()}).",
                     )
-                    response = create_global_alert_instance(
-                        response,
-                        "Selected shift swap request has been successfully approved.",
-                        "SUCCESS",
-                    )
                     response = retarget(response, "closest tr")
                     response = reswap(response, "outerHTML")
                     return response
@@ -547,20 +489,10 @@ def respond_to_swap_request(request):
                         request.user.id,
                         f"Rejected {shift_swap.requested_by.userdetails.get_user_fullname().title()} shift swap request ({shift_swap.get_requested_shift_swap_details()}).",
                     )
-                    response = create_global_alert_instance(
-                        response,
-                        "The selected shift swap request has been successfully rejected.",
-                        "SUCCESS",
-                    )
                     response = retarget(response, "closest tr")
                     response = reswap(response, "outerHTML")
                     return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while processing the shift swap request. Please try again later. Error details: {error}.",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -654,9 +586,6 @@ def submit_overtime_request(request):
             process_add_app_log_entry(
                 request.user.id, f"Requested an overtime on {overtime_request.date}."
             )
-            response = create_global_alert_instance(
-                response, "Overtime successfully submitted for review.", "SUCCESS"
-            )
             response = retarget(response, "#request_overtime_container")
             response = reswap(response, "outerHTML")
             return response
@@ -738,11 +667,6 @@ def respond_to_overtime_request(request):
                 request.user.id,
                 f"{overtime_request.get_status_display().title()} {overtime_request.get_requestor_display()} overtime request on {overtime_request.date}.",
             )
-            response = create_global_alert_instance(
-                response,
-                f"You have successfully {overtime_request.get_status_display()} the selected overtime request.",
-                "SUCCESS",
-            )
             create_notification(
                 content=f"Your overtime request for <b>{overtime_request.get_display_date()}</b> has been <b>{overtime_request.get_status_display()}</b> by <b>{overtime_request.get_approver_display()}</b>.",
                 date=make_aware(datetime.now()),
@@ -754,11 +678,6 @@ def respond_to_overtime_request(request):
             response = reswap(response, "outerHTML")
             return response
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while processing your response to the overtime request. Details: {error}.",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -818,11 +737,6 @@ def overtime_management_respond_to_request(request):
                 "specific_overtime_request_to_respond",
                 context,
             )
-            response = create_global_alert_instance(
-                response,
-                f"You have successfully {overtime_request.get_status_display()} the selected overtime request.",
-                "SUCCESS",
-            )
             create_notification(
                 content=f"Your overtime request for <b>{overtime_request.get_display_date()}</b> has been <b>{overtime_request.get_status_display()}</b> by <b>{overtime_request.get_approver_display()}</b>.",
                 date=make_aware(datetime.now()),
@@ -834,11 +748,6 @@ def overtime_management_respond_to_request(request):
             response = reswap(response, "outerHTML")
             return response
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while processing your response to the overtime request. Details: {error}.",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -853,20 +762,10 @@ def delete_overtime_request(request):
             try:
                 data = QueryDict(request.body)
                 process_deleting_overtime_request(data)
-                response = create_global_alert_instance(
-                    response,
-                    "The selected overtime record has been successfully deleted.",
-                    "SUCCESS",
-                )
                 response = retarget(response, "closest tr")
                 response = reswap(response, "delete")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while attempting to delete the selected overtime record. Please try again. Details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -1077,9 +976,6 @@ def add_user_clocked_time(request):
             errors = add_new_clocked_time_validation(payload=data)
             if errors:
                 for error in errors:
-                    response = create_global_alert_instance(
-                        response, errors[error], "WARNING"
-                    )
                     response = reswap(response, "none")
                     return response
 
@@ -1097,18 +993,8 @@ def add_user_clocked_time(request):
                 },
                 after="swap",
             )
-            response = create_global_alert_instance(
-                response,
-                "The clocked time for the selected date has been successfully updated.",
-                "SUCCESS",
-            )
             return response
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while modifying the clocked time for the selected date. Details: {error}",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -1153,20 +1039,10 @@ def delete_user_clocked_time(request):
                     request.user.id,
                     f"Delete user #{attendance_record_user_id} {attendance_record_details} clocked time.",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"Selected user's clocked time has been successfully deleted.",
-                    "SUCCESS",
-                )
                 response = retarget(response, "closest tr")
                 response = reswap(response, "delete")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while deleting a user clocked time. Details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -1211,11 +1087,6 @@ def edit_user_clocked_time(request):
                     request.user.id,
                     f"Modified user #{attendance_record.user_biometric_detail.user.id} {previous_timestamp} to {attendance_record.get_timestamp_for_app_log()}.",
                 )
-                response = create_global_alert_instance(
-                    response,
-                    f"The clocked time for the selected user has been successfully updated.",
-                    "SUCCESS",
-                )
                 response = trigger_client_event(
                     response,
                     "reloadModifyClockedTimeList",
@@ -1227,11 +1098,6 @@ def edit_user_clocked_time(request):
                 )
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while updating the clocked time for the user. Error details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -1553,9 +1419,6 @@ def create_new_shift(request):
             errors = create_new_shift_validation(data)
             if errors:
                 for error in errors:
-                    response = create_global_alert_instance(
-                        response, errors[error], "WARNING"
-                    )
                     response = reswap(response, "none")
                     return response
             new_shift = process_create_new_shift(data)
@@ -1570,18 +1433,11 @@ def create_new_shift(request):
             process_add_app_log_entry(
                 request.user.id, f"Added a new shift ({new_shift})."
             )
-            response = create_global_alert_instance(
-                response, "Shift added successfully!", "SUCCESS"
-            )
+
             response = retarget(response, "#shift_settings_container")
             response = reswap(response, "outerHTML")
             return response
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while adding a new shift. Details: {error}",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -1605,26 +1461,13 @@ def remove_selected_shift(request):
             process_add_app_log_entry(
                 request.user.id, f"Deleted a shift ({deleted_shift})."
             )
-            response = create_global_alert_instance(
-                response, "Shift removed successfully!", "SUCCESS"
-            )
             response = retarget(response, "#shift_settings_container")
             response = reswap(response, "outerHTML")
             return response
         except RestrictedError as error:
-            response = create_global_alert_instance(
-                response,
-                f"This shift is currently being used by a department and cannot be deleted.",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while removing the selected shift. Details: {error}",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -1649,20 +1492,10 @@ def modify_department_shift(request):
                 request.user.id,
                 f"Updated {department} shift settings. Current settings: {department.shift_details}.",
             )
-            response = create_global_alert_instance(
-                response,
-                "The shift settings for the selected department have been successfully updated.",
-                "SUCCESS",
-            )
             response = retarget(response, "closest form")
             response = reswap(response, "outerHTML")
             return response
         except Exception as error:
-            response = create_global_alert_instance(
-                response,
-                f"An error occurred while updating the shift settings for the selected department. Error details: {error}",
-                "DANGER",
-            )
             response = reswap(response, "none")
             return response
 
@@ -1712,9 +1545,6 @@ def holiday_settings(request):
                 errors = add_holiday_validation(data)
                 if errors:
                     for error in errors:
-                        response = create_global_alert_instance(
-                            response, errors[error], "WARNING"
-                        )
                         response = reswap(response, "none")
                         return response
 
@@ -1736,9 +1566,6 @@ def holiday_settings(request):
                 process_add_app_log_entry(
                     request.user.id, f"Added a new holiday record ({holiday})."
                 )
-                response = create_global_alert_instance(
-                    response, "Holiday added successfully!", "SUCCESS"
-                )
                 response = trigger_client_event(
                     response, "updateCalendar", after="swap"
                 )
@@ -1746,11 +1573,6 @@ def holiday_settings(request):
                 response = reswap(response, "outerHTML")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"An error occurred while adding the holiday. Please try again. Details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 
@@ -1767,9 +1589,7 @@ def remove_holiday(request):
                 process_add_app_log_entry(
                     request.user.id, f"Removed {holiday_details} holiday record."
                 )
-                response = create_global_alert_instance(
-                    response, "Holiday has been successfully deleted.", "SUCCESS"
-                )
+
                 response = trigger_client_event(
                     response, "updateCalendar", after="swap"
                 )
@@ -1777,11 +1597,6 @@ def remove_holiday(request):
                 response = reswap(response, "delete")
                 return response
             except Exception as error:
-                response = create_global_alert_instance(
-                    response,
-                    f"Something went wrong while deleting the selected holiday. Details: {error}",
-                    "DANGER",
-                )
                 response = reswap(response, "none")
                 return response
 

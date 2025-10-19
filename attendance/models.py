@@ -5,11 +5,8 @@ from django.db import models
 from django.utils.timezone import localtime
 from django.utils.translation import gettext_lazy as _
 
-from attendance.utils.date_utils import (
-    get_date_object,
-    get_months_dict,
-    get_readable_date_from_date_object,
-)
+from attendance.utils.date_utils import (get_date_object, get_months_dict,
+                                         get_readable_date_from_date_object)
 
 
 # Create your models here.

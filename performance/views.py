@@ -9,55 +9,37 @@ from django.http import FileResponse, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.timezone import make_aware
-from django_htmx.http import (
-    HttpResponseClientRedirect,
-    push_url,
-    reswap,
-    retarget,
-    trigger_client_event,
-)
+from django_htmx.http import (HttpResponseClientRedirect, push_url, reswap,
+                              retarget, trigger_client_event)
 from render_block import render_block_to_string
 
 from core.actions import process_add_app_log_entry
 from core.decorators import hr_required
 from core.notification import create_notification
-from performance.actions import (
-    add_poll_choice,
-    add_self_evaluation,
-    modify_content_data_rating,
-    modify_qualitative_content_data,
-    modify_user_file_confidentiality,
-    process_evaluator_modification,
-    process_notify_all_user_for_new_post_or_poll,
-    process_upload_resources,
-    remove_poll_choice,
-    reset_selected_evaluation,
-    share_resource_to_user,
-    submit_poll_choice,
-)
+from performance.actions import (add_poll_choice, add_self_evaluation,
+                                 modify_content_data_rating,
+                                 modify_qualitative_content_data,
+                                 modify_user_file_confidentiality,
+                                 process_evaluator_modification,
+                                 process_notify_all_user_for_new_post_or_poll,
+                                 process_upload_resources, remove_poll_choice,
+                                 reset_selected_evaluation,
+                                 share_resource_to_user, submit_poll_choice)
 from performance.forms import PostContentForm, PostForm
-from performance.models import (
-    Evaluation,
-    Poll,
-    Post,
-    PostContent,
-    SharedResource,
-    UserEvaluation,
-)
-from performance.utils import (
-    check_if_user_already_voted,
-    check_if_user_is_evaluator,
-    check_item_already_exists_on_poll_choices,
-    get_existing_evaluators_ids,
-    get_poll_and_post_combined_list,
-    get_polls_and_posts_by_date_and_filter,
-    get_user_evaluator_choices,
-    get_users_for_shared_resources,
-    get_users_per_shared_resources,
-    get_users_shared_resources,
-    get_year_and_quarter_from_user_evaluation,
-    redirect_user,
-)
+from performance.models import (Evaluation, Poll, Post, PostContent,
+                                SharedResource, UserEvaluation)
+from performance.utils import (check_if_user_already_voted,
+                               check_if_user_is_evaluator,
+                               check_item_already_exists_on_poll_choices,
+                               get_existing_evaluators_ids,
+                               get_poll_and_post_combined_list,
+                               get_polls_and_posts_by_date_and_filter,
+                               get_user_evaluator_choices,
+                               get_users_for_shared_resources,
+                               get_users_per_shared_resources,
+                               get_users_shared_resources,
+                               get_year_and_quarter_from_user_evaluation,
+                               redirect_user)
 
 
 # Performance Evaluation Section Views

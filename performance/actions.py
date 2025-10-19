@@ -7,11 +7,8 @@ from django.utils.timezone import make_aware
 from django_q.tasks import async_task
 
 from core.notification import create_notification
-from performance.utils import (
-    extract_filename_and_extension,
-    get_user_questionnaire,
-    validate_file_size,
-)
+from performance.utils import (extract_filename_and_extension,
+                               get_user_questionnaire, validate_file_size)
 
 
 @transaction.atomic
