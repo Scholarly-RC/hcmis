@@ -6,6 +6,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import (TokenObtainPairView,
                                             TokenRefreshView)
 
+from attendance import viewsets as attendance_viewsets
 from core import views as core_views
 from core import viewsets
 
@@ -14,6 +15,8 @@ app_name = "core"
 router = DefaultRouter()
 router.register(r"users", viewsets.UserViewSet)
 router.register(r"departments", viewsets.DepartmentViewSet)
+router.register(r"shifts", attendance_viewsets.ShiftViewSet)
+router.register(r"shift-assignments", attendance_viewsets.ShiftAssignmentViewSet)
 
 urlpatterns = [
     path("", core_views.user_login, name="main"),

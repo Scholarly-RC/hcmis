@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from core.models import Department
+
 
 # Create your models here.
 class Attendance(models.Model):
@@ -38,22 +40,45 @@ class Attendance(models.Model):
 
 
 class Shift(models.Model):
-    start_time = models.TimeField(_("Shift Start Time"), null=True, blank=True)
-    end_time = models.TimeField(_("Shift End Time"), null=True, blank=True)
+    description = models.CharField(_("Shift Description"), max_length=100)
+    start_time = models.TimeField(_("Shift Start Time"))
+    end_time = models.TimeField(_("Shift End Time"))
+    multi_day = models.BooleanField(_("Multi Day Shift"), default=False)
+    departments = models.ManyToManyField(Department, related_name="shifts", blank=True)
 
     class Meta:
         verbose_name_plural = "Shifts"
 
     def __str__(self):
-        start_to_end = f"{self.start_time} - {self.end_time}"
-        if self.start_time and self.end_time:
-            start_to_end + f" ({str(self.start_time - self.end_time)})"
-        return start_to_end
+        return f"{self.description}: {self.start_time} - {self.end_time}"
+
+    def get_twelve_hour_format_shift_range(self):
+        if not self.start_time or not self.end_time:
+            return ""
+        start_12 = self.start_time.strftime("%I:%M %p")
+        end_12 = self.end_time.strftime("%I:%M %p")
+        return f"{start_12} - {end_12}"
+
+
+class ShiftAssignment(models.Model):
+    shift = models.ForeignKey(Shift, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    date = models.DateField(_("Assignment Date"))
+
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "Shift Assignments"
+        unique_together = ["shift", "user", "date"]
+
+    def __str__(self):
+        return f"{self.user} - {self.shift} on {self.date}"
 
 
 class DailyAttendanceRecord(models.Model):
     shift = models.ForeignKey(Shift, on_delete=models.RESTRICT)
-    attendace = models.ForeignKey(Attendance, on_delete=models.RESTRICT)
+    attendance = models.ForeignKey(Attendance, on_delete=models.RESTRICT)
 
     created = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated = models.DateTimeField(auto_now=True, null=True, blank=True)
@@ -62,4 +87,4 @@ class DailyAttendanceRecord(models.Model):
         verbose_name_plural = "Daily Attendance Records"
 
     def __str__(self):
-        return f"{self.shift} - {self.attendace}"
+        return f"{self.shift} - {self.attendance}"

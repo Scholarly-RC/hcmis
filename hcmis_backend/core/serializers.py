@@ -35,7 +35,10 @@ class UserSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if instance.department:
-            data["department"] = {"id": instance.department.id, "name": instance.department.name}
+            data["department"] = {
+                "id": instance.department.id,
+                "name": instance.department.name,
+            }
         else:
             data["department"] = None
         return data
